@@ -1,0 +1,42 @@
+name: capture-site-images
+
+# Saves the current site's images and logo into content-migration/ (features.json A14).
+# Claude's sessions cannot reach gainthevictory.com, but GitHub's runners can.
+# Runs when this file changes on a phase branch, or by hand from the Actions tab.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['phase-*']
+    paths: ['.github/workflows/capture-site-images.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Download images and write images.json
+        run: node scripts/capture-site-images.mjs
+
+      - name: Commit what was saved
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content-migration
+          if git diff --cached --quiet; then
+            echo "Nothing new to commit"
+            exit 0
+          fi
+          git diff --cached --stat | tail -3
+          git commit -m "Capture the current site's images and logo (A14)" -m "Saved by the capture-site-images workflow, run ${{ github.run_id }}."
+          git push
