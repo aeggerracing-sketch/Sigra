@@ -28,7 +28,7 @@ for (const width of widths) {
   for (const route of pages) {
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    const res = await page.goto(base + route, { waitUntil: "networkidle" });
+    const res = await page.goto(base + route, { waitUntil: "load", timeout: 60_000 });
     // Scroll through once so lazy images load, then return to the top.
     await page.evaluate(async () => {
       for (let y = 0; y < document.documentElement.scrollHeight; y += 500) {
@@ -37,8 +37,9 @@ for (const width of widths) {
       }
       window.scrollTo(0, 0);
     });
-    await page.waitForLoadState("networkidle");
-    await page.waitForTimeout(400);
+    // Next.js keeps prefetching linked routes, so "networkidle" may never come; give it a moment.
+    await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => {});
+    await page.waitForTimeout(800);
     const name = `${route === "/" ? "home" : route.replace(/^\//, "").replace(/\//g, "-")}-${width}.png`;
     await page.screenshot({ path: path.join(out, name), fullPage: true });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
