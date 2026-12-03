@@ -1,0 +1,34 @@
+[
+  {
+    "page": "/",
+    "width": 390,
+    "status": 200,
+    "sidewaysScrollPx": 0,
+    "culprits": [],
+    "errors": []
+  },
+  {
+    "page": "/styleguide",
+    "width": 390,
+    "status": 200,
+    "sidewaysScrollPx": 0,
+    "culprits": [],
+    "errors": []
+  },
+  {
+    "page": "/",
+    "width": 1440,
+    "status": 200,
+    "sidewaysScrollPx": 0,
+    "culprits": [],
+    "errors": []
+  },
+  {
+    "page": "/styleguide",
+    "width": 1440,
+    "status": 200,
+    "sidewaysScrollPx": 0,
+    "culprits": [],
+    "errors": []
+  }
+]
