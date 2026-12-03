@@ -13,7 +13,9 @@ __pycache__/
 .env
 .env.*
 !.env.example
+.envrc
 secrets/
+supabase/signing_keys.json
 
 # local tooling
 supabase/.temp/

@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(/**/.env)",
+      "Read(/**/.env.local)",
+      "Read(/**/.env.*.local)",
+      "Read(/**/.env.development)",
+      "Read(/**/.env.production)",
+      "Read(/**/.env.test)",
+      "Read(/**/.env.keys)",
+      "Read(/**/.env.staging)",
+      "Read(/**/.env.ci)",
+      "Read(/**/.envrc)",
+      "Read(/**/signing_keys.json)",
+      "Read(/**/secrets/**)",
+      "Edit(/**/secrets/**)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop-check.mjs\"",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
+  }
+}

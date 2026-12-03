@@ -1,0 +1,1960 @@
+[
+  {
+    "id": "A01",
+    "phase": 0,
+    "workstream": "A",
+    "description": "A fresh clone reaches a running app with one command",
+    "steps": [
+      "Clone the repository into an empty folder on a machine with Node 22, Docker and uv",
+      "Run ./scripts/init.sh and nothing else",
+      "Open http://localhost:3000 and see the skeleton page load without errors"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "A02",
+    "phase": 0,
+    "workstream": "A",
+    "description": "check.sh passes locally with no credentials and no network",
+    "steps": [
+      "Unset every Stripe, Mux, email and Supabase cloud variable in the shell",
+      "Run ./scripts/check.sh with network access turned off",
+      "See 'check.sh ok' and exit code 0"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "A03",
+    "phase": 0,
+    "workstream": "A",
+    "description": "check.sh passes in CI on the pull request",
+    "steps": [
+      "Open the phase 0 pull request on GitHub",
+      "See the 'check' workflow run ./scripts/init.sh --ci and ./scripts/check.sh",
+      "See the workflow finish green"
+    ],
+    "passes": true,
+    "evidence": "2026-12-02, PR #1 (phase-0 into main), workflow `check` run 47044335988 on commit 9e62996: step \"Install and start the local stack\" ran ./scripts/init.sh --ci, step \"Check\" ran ./scripts/check.sh and ended \"check.sh ok\" (guard, script tests, types, lint, 3 unit tests, 7 policy tests, 2 overlay tests), then db reset and the smoke test (2 passed). Conclusion: success. Earlier runs 47041952728 and 47042634254 on this PR were green too."
+  },
+  {
+    "id": "A04",
+    "phase": 0,
+    "workstream": "A",
+    "description": "The Stop hook blocks a deliberately broken type",
+    "steps": [
+      "Introduce a type error in a file under apps/web",
+      "Let Claude try to end its turn",
+      "See the hook report the failing check and Claude continue working",
+      "Revert the error and see the turn end normally"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "A05",
+    "phase": 0,
+    "workstream": "A",
+    "description": "The Stop hook lets the turn end once stop_hook_active is true",
+    "steps": [
+      "Pipe {\"stop_hook_active\": true} into node .claude/hooks/stop-check.mjs while check.sh is failing",
+      "See exit code 0",
+      "Pipe {} into the same hook and see exit code 2 with the check output on stderr"
+    ],
+    "passes": true,
+    "evidence": "2026-12-02, Session 0 part 2, while check.sh was failing (no dependencies installed in that sandbox): `echo '{\"stop_hook_active\": true}' | node .claude/hooks/stop-check.mjs` exited 0 with nothing on stderr; `echo '{}' | node .claude/hooks/stop-check.mjs` exited 2 and printed \"./scripts/check.sh failed (exit 1). Fix it before ending the turn...\" followed by the check output on stderr."
+  },
+  {
+    "id": "A06",
+    "phase": 0,
+    "workstream": "A",
+    "description": "The features guard fails when an entry is deleted",
+    "steps": [
+      "On a branch, delete any entry from features.json",
+      "Run ./scripts/check.sh",
+      "See it fail and name the removed id; restore the entry"
+    ],
+    "passes": true,
+    "evidence": "2026-12-02: deleted B03 from features.json and ran `GUARD_BASE=HEAD ./scripts/check.sh` (main has no features.json until the phase 0 PR merges, so the committed phase-0 copy stood in as the baseline; same code path). Exit 1 with \"guard-features: 1 problem(s) in features.json compared with HEAD / - B03: removed (it exists on main)\". Restored with git checkout."
+  },
+  {
+    "id": "A07",
+    "phase": 0,
+    "workstream": "A",
+    "description": "The features guard fails when an entry is reworded",
+    "steps": [
+      "On a branch, change one word in any entry's description or steps",
+      "Run ./scripts/check.sh",
+      "See it fail and name the changed field; restore the entry"
+    ],
+    "passes": true,
+    "evidence": "2026-12-02: changed the first word of C02's first step (\"Edit your name on /account\" to \"Then your name on /account\") and ran `GUARD_BASE=HEAD ./scripts/check.sh` (baseline note as in A06). Exit 1 with \"- C02: steps changed (only passes and evidence may change)\". Restored with git checkout."
+  },
+  {
+    "id": "A08",
+    "phase": 0,
+    "workstream": "A",
+    "description": "The features guard fails when an entry is added outside main",
+    "steps": [
+      "On a branch, append a new entry to features.json",
+      "Run ./scripts/check.sh",
+      "See it fail with 'added outside main'; remove the entry"
+    ],
+    "passes": true,
+    "evidence": "2026-12-02: appended entry Z01 and ran `GUARD_BASE=HEAD ./scripts/check.sh` (baseline note as in A06). Exit 1 with \"- Z01: added outside main (propose new entries in docs/DECISIONS.md)\". Removed with git checkout."
+  },
+  {
+    "id": "A09",
+    "phase": 0,
+    "workstream": "A",
+    "description": "The features guard fails when an entry is marked passing without evidence",
+    "steps": [
+      "Set passes to true on any entry and leave evidence empty",
+      "Run ./scripts/check.sh",
+      "See it fail with 'marked passing with no evidence'; revert"
+    ],
+    "passes": true,
+    "evidence": "2026-12-02: set A16 passes to true with empty evidence and ran `GUARD_BASE=HEAD ./scripts/check.sh`. Exit 1 with \"- entry 15 (A16): marked passing with no evidence\". Reverted with git checkout."
+  },
+  {
+    "id": "A10",
+    "phase": 0,
+    "workstream": "A",
+    "description": "Deny rules stop Claude's file tools reading .env files and secrets/",
+    "steps": [
+      "Create apps/web/.env.local and secrets/test.txt with dummy values",
+      "Ask Claude to read each file with its Read tool",
+      "See both reads refused while apps/web/.env.example stays readable"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "A11",
+    "phase": 0,
+    "workstream": "A",
+    "description": "main is protected and only accepts merged pull requests",
+    "steps": [
+      "Try to push a commit directly to main",
+      "See GitHub reject the push",
+      "Confirm the branch protection settings with gh api"
+    ],
+    "passes": true,
+    "evidence": "2026-12-02: branch protection on main set in GitHub settings. `gh api repos/aeggerracing-sketch/sigra/branches/main/protection` shows checks [\"check\"], pull request required with 0 approvals, enforce_admins true, force pushes and deletions false. An empty commit pushed straight to main (`git push origin HEAD:main`) was refused: \"remote: - Changes must be made through a pull request. - Required status check \\\"check\\\" is expected. ! [remote rejected] HEAD -> main (protected branch hook declined)\"; main stayed at db3a3df."
+  },
+  {
+    "id": "A12",
+    "phase": 0,
+    "workstream": "A",
+    "description": "The reviewer agent can read but never edit",
+    "steps": [
+      "Open .claude/agents/reviewer.md and confirm its tools are Read, Grep and Glob only",
+      "Run the reviewer on the phase 0 diff saved in .review/phase.diff",
+      "See a report and no file changes in git status"
+    ],
+    "passes": true,
+    "evidence": "2026-12-02: .claude/agents/reviewer.md lists `tools: Read, Grep, Glob`. Saved .review/phase.diff (git diff origin/main...HEAD, 4612 lines) and .review/check.txt (CI's check.sh output), then ran the reviewer agent with the section 10 phase review prompt. It returned a report of 12 findings with severity, file and line (the most serious: the features guard skipped its comparison when the baseline ref was missing). It has no tool that writes; the only working-tree changes during its run were docs the main session was editing at the time. Findings and what was done with each: docs/DECISIONS.md, \"Phase 0 review\"."
+  },
+  {
+    "id": "A13",
+    "phase": 0,
+    "workstream": "A",
+    "description": "The local Supabase stack starts with migrations and seed data",
+    "steps": [
+      "Run ./scripts/init.sh",
+      "Run npx supabase status and see the stack running",
+      "Run npx supabase db reset and see migrations and seed apply without errors"
+    ],
+    "passes": true,
+    "evidence": "2026-12-02, CI run 47042634254 (commit 17b32b5, ubuntu-latest with Docker): ./scripts/init.sh --ci started the stack (\"Applying migration 20261202000000_baseline.sql... Seeding data from supabase/seed.sql... Started supabase local development setup.\"); check.sh's policy step ran only because `npx supabase status` succeeded, and pg_prove passed rls_enabled.test.sql (4 tests); the step `npx supabase db reset` printed the same migration and seed lines and \"Finished supabase db reset on branch phase-0.\" Seen in CI, not yet on a person's machine."
+  },
+  {
+    "id": "A14",
+    "phase": 0,
+    "workstream": "A",
+    "description": "The current site is saved under content-migration/: copy, images, URLs and logo",
+    "steps": [
+      "Open content-migration/README.md and see every old address listed",
+      "See each page's copy under content-migration/pages/",
+      "See image files and content-migration/images.json with source URL, page and alt text for each",
+      "See the logo under content-migration/brand/ and placeholders marked as such"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "A15",
+    "phase": 0,
+    "workstream": "A",
+    "description": "The walking skeleton runs on the Hostinger preview web app",
+    "steps": [
+      "Push main to GitHub",
+      "See the Hostinger web app rebuild from main",
+      "Open the preview hostingersite.com address and see the skeleton page; record the URL in docs/PROGRESS.md"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "A16",
+    "phase": 0,
+    "workstream": "A",
+    "description": "The docs set exists and is current",
+    "steps": [
+      "Open docs/PROGRESS.md, DECISIONS.md, STACK.md, CONTENT_NEEDED.md and BACKLOG.md",
+      "See STACK.md list the installed version of every dependency and the docs relied on",
+      "See PROGRESS.md say what this session did and what is next"
+    ],
+    "passes": true,
+    "evidence": "2026-12-02, commit after 9e62996: docs/PROGRESS.md (part 2: done, still open with reasons, next session, owner actions), DECISIONS.md (part 2 entries and the phase 0 review), STACK.md (every pinned version with how it was confirmed, the docs relied on, and the open lockfile item; @types are ranges as create-next-app writes them), CONTENT_NEEDED.md and BACKLOG.md all present. Versions match apps/web/package.json, package.json, tools/overlay/pyproject.toml and check.yml."
+  },
+  {
+    "id": "B01",
+    "phase": 1,
+    "workstream": "B",
+    "description": "/styleguide shows the design tokens and components",
+    "steps": [
+      "Open /styleguide",
+      "See colours taken from content-migration/brand, the type scale with a condensed display face for numbers, buttons, form fields, cards and the lap-time style",
+      "See none of the patterns banned in section 9: cream background, italic accent words, numbered section labels, monospace eyebrows, pill buttons, purple gradients, Inter"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "B02",
+    "phase": 1,
+    "workstream": "B",
+    "description": "Home shows real migrated copy at 390 px and 1440 px with no sideways scroll",
+    "steps": [
+      "Open / at 390 px wide and at 1440 px wide",
+      "See the copy from content-migration/pages/home.md, without its template text",
+      "Scroll the page and see no horizontal scroll at either width"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "B03",
+    "phase": 1,
+    "workstream": "B",
+    "description": "/team shows the migrated About copy and both founders",
+    "steps": [
+      "Open /team at 390 px and 1440 px",
+      "See the copy from content-migration/pages/about.md and entries for Cameron and Ariel Egger",
+      "See no sideways scroll"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "B04",
+    "phase": 1,
+    "workstream": "B",
+    "description": "/go-racing shows the eight services",
+    "steps": [
+      "Open /go-racing",
+      "See one-to-one and group coaching, arrive and drive, custom race packages, racing under the team tent, kart servicing and repairs, kart storage, SODI sales, and sponsorship and career coaching",
+      "Check it at 390 px and 1440 px with no sideways scroll"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "B05",
+    "phase": 1,
+    "workstream": "B",
+    "description": "/sodi is a dealer page with a quote request",
+    "steps": [
+      "Open /sodi",
+      "See the SODI dealer copy and a kart quote request form",
+      "Submit the form with test data and see a confirmation"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "B06",
+    "phase": 1,
+    "workstream": "B",
+    "description": "/contact shows contact details and a service request form",
+    "steps": [
+      "Open /contact",
+      "See the email and phone from the current site",
+      "See the service request form with a service picker listing the eight services"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "B07",
+    "phase": 1,
+    "workstream": "B",
+    "description": "Legal page shells exist with visible owner markers",
+    "steps": [
+      "Open each legal page: terms, privacy, refunds, classifieds rules, media release",
+      "See a visible [[OWNER: ...]] marker on each instead of invented legal text",
+      "See each marker listed in docs/CONTENT_NEEDED.md"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "B08",
+    "phase": 1,
+    "workstream": "B",
+    "description": "A service request lands in the database and emails staff",
+    "steps": [
+      "Submit the service request form with test data",
+      "See a new row in service_requests",
+      "See the staff email in the local mail catcher"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "B09",
+    "phase": 1,
+    "workstream": "B",
+    "description": "Public forms reject a submission without a valid Turnstile token",
+    "steps": [
+      "Post the service request form directly without a Turnstile token",
+      "See it refused with no row written",
+      "Repeat with Turnstile's always-fail test key and see the same"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "B10",
+    "phase": 1,
+    "workstream": "B",
+    "description": "Newsletter sign-up stores an address once",
+    "steps": [
+      "Sign up with a test address",
+      "Sign up again with the same address",
+      "See one row in newsletter_subscribers and a friendly message both times"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "B11",
+    "phase": 1,
+    "workstream": "B",
+    "description": "Every old address permanently redirects to its new page",
+    "steps": [
+      "Request /about, /sodi-kart, /sodi-kart-masterpiece, /sodi-kart-model-x, /sodi-kart-model-x-1, /sodi-kart-model-x-4, /sodi-classifieds, /sigra-apparel and /alpinestar-safety-gear",
+      "See a 301 or 308 to /team, /sodi, /sodi, /sodi, /sodi, /sodi, /classifieds, /shop/team-gear and /shop/safety-gear",
+      "Follow each redirect and see the page load"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "B12",
+    "phase": 1,
+    "workstream": "B",
+    "description": "Every public page has its own title, description and share image",
+    "steps": [
+      "View the source of each public page",
+      "See a unique title and meta description",
+      "See Open Graph title, description and image tags"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "B13",
+    "phase": 1,
+    "workstream": "B",
+    "description": "sitemap.xml and robots.txt cover the public pages",
+    "steps": [
+      "Open /sitemap.xml and see every public page listed",
+      "Open /robots.txt and see /admin, /portal, /coach and /api excluded"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "B14",
+    "phase": 1,
+    "workstream": "B",
+    "description": "Home carries valid structured data for the business",
+    "steps": [
+      "Run the home page through a structured data validator",
+      "See a SportsOrganization or LocalBusiness entry with name, address area, phone and logo, and no errors"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "B15",
+    "phase": 1,
+    "workstream": "B",
+    "description": "Each public page scores 95 or higher for accessibility in Lighthouse",
+    "steps": [
+      "Run Lighthouse accessibility on every public page",
+      "Record each score in the evidence; each is 95 or higher"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "B16",
+    "phase": 1,
+    "workstream": "B",
+    "description": "Public pages work by keyboard alone",
+    "steps": [
+      "Tab through each public page",
+      "See every link, button and field reachable with a visible focus ring",
+      "Submit the service request form using only the keyboard"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "B17",
+    "phase": 1,
+    "workstream": "B",
+    "description": "No placeholder content from the old site is migrated",
+    "steps": [
+      "Search the public pages for '$99999', 'bed linen', 'Write a short description', 'Or someone else will hire you'",
+      "See none of them",
+      "See typos noted in content-migration fixed or listed for the owner"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "B18",
+    "phase": 1,
+    "workstream": "B",
+    "description": "Error monitoring reports a thrown error on the preview",
+    "steps": [
+      "Trigger a test error route on the preview web app",
+      "See the error in the monitoring tool with no personal data in it"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "C01",
+    "phase": 2,
+    "workstream": "C",
+    "description": "Email sign-in and sign-out work",
+    "steps": [
+      "Sign up with a test email address",
+      "Sign in with the link or code from the local mail catcher",
+      "Sign out and see protected pages redirect to sign-in"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "C02",
+    "phase": 2,
+    "workstream": "C",
+    "description": "A user edits their own profile and no one else's",
+    "steps": [
+      "Edit your name on /account",
+      "Try to update another user's profile through the API with your session",
+      "See the first saved and the second refused"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "C03",
+    "phase": 2,
+    "workstream": "C",
+    "description": "Every role change appears in the audit log",
+    "steps": [
+      "As admin, make a user a coach, then remove the role",
+      "Open the audit log in admin",
+      "See both changes with who, whom, what and when"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "C04",
+    "phase": 2,
+    "workstream": "C",
+    "description": "A guardian adds a driver and sees them",
+    "steps": [
+      "Sign in as a guardian and add a driver with name and birth date",
+      "See the driver on /portal"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "C05",
+    "phase": 2,
+    "workstream": "C",
+    "description": "A guardian adds a second driver and sees both; the other family sees neither",
+    "steps": [
+      "As guardian A, add a second driver",
+      "See both drivers on /portal",
+      "Sign in as guardian B and see neither in the UI, the API or a direct Supabase query with B's session"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "C06",
+    "phase": 2,
+    "workstream": "C",
+    "description": "A driver under 13 cannot be given a login",
+    "steps": [
+      "As a guardian, try to approve a login for a driver aged 12",
+      "See the option refused in the UI",
+      "Try the same through the API and a direct insert with the guardian's session and see both refused"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "C07",
+    "phase": 2,
+    "workstream": "C",
+    "description": "A guardian approves a login for a driver 13 or over",
+    "steps": [
+      "As a guardian, approve a login for a 14-year-old driver",
+      "Sign in as that driver and see only their own sessions and notes",
+      "See no store checkout, classifieds posting or messages available to them"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "C08",
+    "phase": 2,
+    "workstream": "C",
+    "description": "An admin assigns a coach, who then sees only assigned drivers",
+    "steps": [
+      "As admin, assign a coach to driver A1",
+      "Sign in as the coach and see A1 only",
+      "Remove the assignment and see A1 disappear"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "C09",
+    "phase": 2,
+    "workstream": "C",
+    "description": "Every table has row level security enabled",
+    "steps": [
+      "Run the SQL test that lists public tables without row level security",
+      "See zero tables listed"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "C10",
+    "phase": 2,
+    "workstream": "C",
+    "description": "canAccess() and the database policies agree",
+    "steps": [
+      "Run the canAccess unit tests",
+      "See one case per invariant with the same answers the policy tests give"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "C11",
+    "phase": 2,
+    "workstream": "C",
+    "description": "The admin shell lists users, roles and the audit log, and only admins reach it",
+    "steps": [
+      "Sign in as admin and open /admin/users and /admin/audit",
+      "Sign in as a guardian and open /admin and see it refused"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "C12",
+    "phase": 2,
+    "workstream": "C",
+    "description": "Staff views of a minor's data are written to the audit log",
+    "steps": [
+      "As admin, open a minor driver's page",
+      "See an audit_log row recording the view"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "C13",
+    "phase": 2,
+    "workstream": "C",
+    "description": "Sign-up collects nothing from a child directly",
+    "steps": [
+      "Walk through every sign-up and driver-creation form",
+      "See that only a guardian or adult enters data, and that a driver login is created only through guardian approval"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "INV-01",
+    "phase": 2,
+    "workstream": "C",
+    "description": "Invariant 1: a driver's sessions, laps, notes and footage are readable only by that driver, a linked guardian, an assigned coach or an admin",
+    "steps": [
+      "Seed two families and one coach",
+      "Run the policy tests that read each table as A, B, the coach, an unassigned coach and an anonymous user",
+      "See only the allowed readers get rows"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "INV-02",
+    "phase": 2,
+    "workstream": "C",
+    "description": "Invariant 2: draft sessions are visible to coaches and admins only",
+    "steps": [
+      "Seed a draft session for driver A1",
+      "Query it as guardian A, driver A1, the assigned coach and an admin",
+      "See only the coach and the admin get it"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "INV-09",
+    "phase": 2,
+    "workstream": "C",
+    "description": "Invariant 9: tool tokens are stored hashed, limited to the coach's assigned drivers, and revocable",
+    "steps": [
+      "Issue a tool token in a policy test and read the api_tokens row",
+      "See only a hash stored",
+      "Use the token for an unassigned driver and see it refused; revoke it and see the next use refused"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "D01",
+    "phase": 3,
+    "workstream": "D",
+    "description": "Shop categories and product pages render from the catalogue",
+    "steps": [
+      "Open /shop, /shop/team-gear and /shop/safety-gear",
+      "Open a product page from each",
+      "See name, price, variants, stock state, SKU and the product's own photos"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "D02",
+    "phase": 3,
+    "workstream": "D",
+    "description": "Choosing a variant updates its price, SKU, stock and photo",
+    "steps": [
+      "Open a product with size or colour variants",
+      "Pick each variant in turn",
+      "See the price, SKU, stock state and photo change to that variant's own"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "D03",
+    "phase": 3,
+    "workstream": "D",
+    "description": "Search and filters find products",
+    "steps": [
+      "Search the shop by name and by SKU",
+      "Filter by category, size and in-stock",
+      "See matching results and an empty state when nothing matches"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "D04",
+    "phase": 3,
+    "workstream": "D",
+    "description": "Every product and variant has a unique SKU",
+    "steps": [
+      "Try to save two variants with the same SKU in admin",
+      "Try the same with a direct insert",
+      "See both refused"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "D05",
+    "phase": 3,
+    "workstream": "D",
+    "description": "Admin refuses to publish a product without a SKU or a photo of its own",
+    "steps": [
+      "Create a product with no SKU and try to publish it",
+      "Add a SKU but no photo and try again",
+      "See both refused with a clear message; add a photo and see it publish"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "D06",
+    "phase": 3,
+    "workstream": "D",
+    "description": "The catalogue import pairs photos with SKUs by file name and reports every mismatch before publishing",
+    "steps": [
+      "Import a test sheet of SKUs with a photo folder that has one SKU missing a photo and one photo with no SKU",
+      "See a report naming both and nothing published",
+      "Fix both and re-import; see every product published with its own photos"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "D07",
+    "phase": 3,
+    "workstream": "D",
+    "description": "A photo already attached to one SKU cannot be attached to another unless marked shared",
+    "steps": [
+      "Import a sheet that gives two SKUs the same photo file",
+      "See the import refuse it",
+      "Mark the photo as shared on purpose in admin and see the import accept it"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "D08",
+    "phase": 3,
+    "workstream": "D",
+    "description": "Product page, cart line, order line and receipt show the photo and SKU of the exact variant bought",
+    "steps": [
+      "Buy a medium polo in test mode",
+      "See the medium polo's own photo and SKU on the product page, in the cart, on /order/[id] and in the receipt email"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "D09",
+    "phase": 3,
+    "workstream": "D",
+    "description": "A cart survives sign-in",
+    "steps": [
+      "Add two items as a guest",
+      "Sign in",
+      "See both items still in the cart, merged with any items already there"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "D10",
+    "phase": 3,
+    "workstream": "D",
+    "description": "Guest checkout for physical goods uses Stripe Checkout with shipping and tax",
+    "steps": [
+      "As a guest, check out a physical item with a test card",
+      "See Stripe's hosted page with US shipping rates and tax calculated",
+      "Return to /order/[id] and see the order"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "D11",
+    "phase": 3,
+    "workstream": "D",
+    "description": "Digital items and courses need an account at checkout",
+    "steps": [
+      "As a guest, add a course to the cart and check out",
+      "See a sign-in step before payment"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "D12",
+    "phase": 3,
+    "workstream": "D",
+    "description": "A test card buys two items, and the order, stock change and receipt all appear",
+    "steps": [
+      "Buy two different items with a Stripe test card",
+      "See one order with two lines, stock reduced for both variants, and a receipt in the local mail catcher"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "D13",
+    "phase": 3,
+    "workstream": "D",
+    "description": "Replaying the same webhook event creates no second order",
+    "steps": [
+      "Resend the checkout.session.completed event with the Stripe CLI",
+      "See one order and one stock reduction, and the event id in stripe_events"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "D14",
+    "phase": 3,
+    "workstream": "D",
+    "description": "A full refund in admin updates the order and restores stock",
+    "steps": [
+      "Refund a test order in full from admin",
+      "See the order marked refunded and stock restored after the refund webhook"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "D15",
+    "phase": 3,
+    "workstream": "D",
+    "description": "An out-of-stock variant cannot be bought, even through a stale cart",
+    "steps": [
+      "Add the last unit to cart A, then buy it from cart B",
+      "Check out cart A",
+      "See checkout refused before payment with a clear message"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "D16",
+    "phase": 3,
+    "workstream": "D",
+    "description": "Order history is visible only to its owner",
+    "steps": [
+      "See your orders on /account",
+      "Open another user's /order/[id] and query their order through the API",
+      "See both refused"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "D17",
+    "phase": 3,
+    "workstream": "D",
+    "description": "Admin screens manage products and orders",
+    "steps": [
+      "As admin, create, edit and archive a product with variants and photos",
+      "Find an order by number and see its lines, payment and fulfilment state",
+      "Mark an order fulfilled and see the customer notified"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "D18",
+    "phase": 3,
+    "workstream": "D",
+    "description": "Fixed-price services are sold as products",
+    "steps": [
+      "Buy a fixed-price service with a test card",
+      "See an order and a staff notification with the service details"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "D19",
+    "phase": 3,
+    "workstream": "D",
+    "description": "Other services go through a service request",
+    "steps": [
+      "Pick a quote-only service on /go-racing",
+      "See the service request form prefilled and the request saved"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "D20",
+    "phase": 3,
+    "workstream": "D",
+    "description": "Karts and large items take a quote request, not a cart",
+    "steps": [
+      "Open a kart on /sodi",
+      "See a quote request button and no add-to-cart",
+      "Submit a quote request and see it in admin"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "D21",
+    "phase": 3,
+    "workstream": "D",
+    "description": "Checkout ships to US addresses only",
+    "steps": [
+      "Start checkout and enter a non-US shipping address",
+      "See it refused on Stripe's page"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "D22",
+    "phase": 3,
+    "workstream": "J",
+    "description": "Order emails use the team's templates and sending domain",
+    "steps": [
+      "Place a test order",
+      "See the receipt in the local mail catcher with the team's branding and an unsubscribe-free transactional layout",
+      "See the sender configured for the team's domain, not the Gmail address"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "INV-10a",
+    "phase": 3,
+    "workstream": "D",
+    "description": "Invariant 10, webhooks: signatures are verified and each event is processed once",
+    "steps": [
+      "Post a Stripe event with a bad signature to /api/webhooks/stripe",
+      "See it refused with no rows written",
+      "Replay a valid event and see it processed once"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "INV-10c",
+    "phase": 3,
+    "workstream": "D",
+    "description": "Invariant 10, secrets: no secret key reaches the browser bundle",
+    "steps": [
+      "Run next build and search the client output for sb_secret_, sk_test_, whsec_ and the Mux secret",
+      "See no matches"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "INV-11a",
+    "phase": 3,
+    "workstream": "D",
+    "description": "Invariant 11, store: a driver login cannot start a checkout",
+    "steps": [
+      "Sign in as a driver login",
+      "Try to check out through the UI and the API",
+      "See both refused"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "E01",
+    "phase": 4,
+    "workstream": "E",
+    "description": "Buying a course unlocks its lessons within seconds, and refunding it locks them",
+    "steps": [
+      "Buy a course with a test card",
+      "Open a paid lesson within ten seconds of payment",
+      "Refund in admin and see the lesson locked again"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "E02",
+    "phase": 4,
+    "workstream": "E",
+    "description": "Membership is a Stripe subscription managed in the Customer Portal",
+    "steps": [
+      "Buy membership for a driver",
+      "Open the Customer Portal from /account and see the subscription"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "E03",
+    "phase": 4,
+    "workstream": "E",
+    "description": "Cancelling membership ends portal video access at the period end, not before",
+    "steps": [
+      "Cancel membership in the Customer Portal",
+      "See playback still allowed before the period end",
+      "Advance a test clock past the period end and see playback refused"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "E04",
+    "phase": 4,
+    "workstream": "E",
+    "description": "A failed renewal ends membership when Stripe ends the subscription",
+    "steps": [
+      "Use a test clock and a card that fails on renewal",
+      "See access kept during Stripe's retry window and removed when the subscription ends"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "E05",
+    "phase": 4,
+    "workstream": "E",
+    "description": "The lesson player tracks progress and resumes",
+    "steps": [
+      "Watch half of a lesson",
+      "Return later and see it resume at the same point and the course progress updated"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "E06",
+    "phase": 4,
+    "workstream": "E",
+    "description": "Free preview lessons play without an entitlement",
+    "steps": [
+      "Signed out, open a lesson marked as a free preview and play it",
+      "Open a paid lesson and see the buy prompt"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "E07",
+    "phase": 4,
+    "workstream": "E",
+    "description": "Digital asset pages and the library show what the user owns",
+    "steps": [
+      "Buy a digital asset",
+      "See it on /library, opening on the site if it is a viewer or tool, downloading if it is a file"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "E08",
+    "phase": 4,
+    "workstream": "E",
+    "description": "The gear ratio and setup sheet tool saves per driver",
+    "steps": [
+      "Open the tool from the library, enter a setup for driver A1, and save",
+      "Reload and see it saved; switch to driver A2 and see a separate sheet"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "E09",
+    "phase": 4,
+    "workstream": "E",
+    "description": "Admin screens manage courses, modules, lessons and assets",
+    "steps": [
+      "As admin, create a course with a module, a free preview lesson and a paid lesson",
+      "Attach a lesson video by provider ID and publish"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "E10",
+    "phase": 4,
+    "workstream": "E",
+    "description": "An admin grant writes an entitlement and an audit entry",
+    "steps": [
+      "As admin, grant a course to a user",
+      "See the entitlement with source 'grant' and the grant in the audit log"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "INV-04",
+    "phase": 4,
+    "workstream": "E",
+    "description": "Invariant 4: paid lessons and their video tokens need an active course entitlement",
+    "steps": [
+      "Without the entitlement, request a paid lesson page, its data and a playback token",
+      "See all three refused",
+      "See a free preview lesson allowed"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "INV-05",
+    "phase": 4,
+    "workstream": "E",
+    "description": "Invariant 5: digital assets are served only through a five-minute signed link issued after an entitlement check and logged",
+    "steps": [
+      "Request a download as the owner and see a download_events row",
+      "Use the link after five minutes and see it refused",
+      "Use a fresh link signed in as another account and see it refused"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "INV-06",
+    "phase": 4,
+    "workstream": "E",
+    "description": "Invariant 6: no client request can create an entitlement",
+    "steps": [
+      "Insert into entitlements with a user's session through Supabase and through every API route",
+      "See all refused; only the webhook and the audited admin grant write rows"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "F01",
+    "phase": 5,
+    "workstream": "F",
+    "description": "The driver dashboard shows sessions by date and track, best laps and open action items",
+    "steps": [
+      "Sign in as a guardian with seeded sessions",
+      "See sessions grouped by date and track, best laps, and open action items"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "F02",
+    "phase": 5,
+    "workstream": "F",
+    "description": "The session page plays footage through signed playback",
+    "steps": [
+      "Open a published session",
+      "See the video play, and the playback URL carry a token that expires within an hour"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "F03",
+    "phase": 5,
+    "workstream": "F",
+    "description": "Clicking a lap moves the player to that lap",
+    "steps": [
+      "Click lap 3 in the lap table",
+      "See the player jump to lap 3's start"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "F04",
+    "phase": 5,
+    "workstream": "F",
+    "description": "Clicking a note moves the player to its timestamp",
+    "steps": [
+      "Click a coaching note pinned at 02:15",
+      "See the player jump to 02:15"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "F05",
+    "phase": 5,
+    "workstream": "F",
+    "description": "Families tick action items",
+    "steps": [
+      "As guardian, tick an action item",
+      "Reload and see it ticked; see the coach console show it done"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "F06",
+    "phase": 5,
+    "workstream": "F",
+    "description": "The coach console lists drafts, edits notes, publishes and emails the family",
+    "steps": [
+      "As coach, open a draft session",
+      "Add notes pinned to timestamps and action items",
+      "Publish and see the family's email in the local mail catcher"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "F07",
+    "phase": 5,
+    "workstream": "F",
+    "description": "Coaches issue and revoke tool tokens; a revoked token is refused on its next call",
+    "steps": [
+      "Issue a token on /coach/tokens and call POST /api/v1/uploads with it",
+      "Revoke it and call again",
+      "See the second call refused"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "F08",
+    "phase": 5,
+    "workstream": "F",
+    "description": "POST /api/v1/uploads returns a single-use upload URL and a video asset id",
+    "steps": [
+      "Call it with a valid tool token",
+      "Upload a test file to the URL",
+      "Try the same URL again and see it refused"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "F09",
+    "phase": 5,
+    "workstream": "F",
+    "description": "POST /api/v1/sessions validates the payload and creates a draft only for assigned drivers",
+    "steps": [
+      "Post a valid schema 1 payload for an assigned driver and see {session_id, status: 'draft'}",
+      "Post one for an unassigned driver and see it refused",
+      "Post a malformed payload and see a clear validation error"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "F10",
+    "phase": 5,
+    "workstream": "F",
+    "description": "The video provider webhook marks an asset ready",
+    "steps": [
+      "Send a signed asset-ready event for a test asset",
+      "See the video_assets row marked ready",
+      "Send it again and see no change; send one with a bad signature and see it refused"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "F11",
+    "phase": 5,
+    "workstream": "F",
+    "description": "A session posted by the tool appears as a draft, plays once ready, and reaches the family on publish",
+    "steps": [
+      "Run gtv-overlay publish on a fixture, or post the API calls by hand",
+      "See the draft on /coach, playable after the ready webhook",
+      "Publish and see it on the guardian's /portal"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "F12",
+    "phase": 5,
+    "workstream": "F",
+    "description": "Family B asking for family A's session, token or note is refused at every layer",
+    "steps": [
+      "As guardian B, request A's session page, its API data, a playback token and a note",
+      "Query the same rows directly with B's Supabase session",
+      "See every request refused"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "F13",
+    "phase": 5,
+    "workstream": "F",
+    "description": "An assigned coach can play a draft for a driver without membership; the guardian cannot until membership is active",
+    "steps": [
+      "Seed driver A1 with no membership and a session",
+      "As the assigned coach, play it",
+      "As guardian A, see playback refused; buy membership and see it allowed"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "F14",
+    "phase": 5,
+    "workstream": "F",
+    "description": "Coaches and guardians star a session to keep its footage",
+    "steps": [
+      "Star a session",
+      "See it marked starred and excluded from the retention job's candidate list"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "F15",
+    "phase": 5,
+    "workstream": "J",
+    "description": "A scheduled job deletes unstarred session video older than 24 months and keeps starred video",
+    "steps": [
+      "Seed one unstarred and one starred asset dated 25 months ago with stubbed provider deletion",
+      "Run the retention job",
+      "See only the unstarred asset deleted at the provider and marked deleted"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "INV-03",
+    "phase": 5,
+    "workstream": "F",
+    "description": "Invariant 3: playback tokens need rule 1 to pass; drivers and guardians also need an active membership; tokens expire within an hour",
+    "steps": [
+      "Request a token as guardian with and without membership, and as the assigned coach without membership",
+      "See it refused only for the guardian without membership",
+      "Decode an issued token and see an expiry under one hour"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "INV-10b",
+    "phase": 5,
+    "workstream": "F",
+    "description": "Invariant 10, video: video bytes never rest on or pass through the app",
+    "steps": [
+      "Run a full publish from the tool",
+      "Inspect the app's request logs and Supabase Storage",
+      "See only provider ids and JSON, no video bytes"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "G01",
+    "phase": 6,
+    "workstream": "G",
+    "description": "gtv-overlay inspect reports what the files hold",
+    "steps": [
+      "Run gtv-overlay inspect on the fixture GoPro file and fixture .xrk",
+      "See streams, GPS presence and rate, channels and laps listed"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "G02",
+    "phase": 6,
+    "workstream": "G",
+    "description": "Sync by GPS clock subtracts the two GPS times",
+    "steps": [
+      "Run gtv-overlay sync on a fixture pair with GPS time in both",
+      "See method 'clock', the offset and a high confidence"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "G03",
+    "phase": 6,
+    "workstream": "G",
+    "description": "Speed cross-correlation recovers an injected offset within 50 ms",
+    "steps": [
+      "Run the sync test on noisy synthetic speed traces with a known offset",
+      "See the recovered offset within 50 ms of the injected one"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "G04",
+    "phase": 6,
+    "workstream": "G",
+    "description": "Motion sync is reported as low confidence and blocks rendering unless accepted",
+    "steps": [
+      "Run sync on a fixture with no camera GPS",
+      "See method 'motion' with low confidence",
+      "See render refuse without --accept-low-confidence and run with it"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "G05",
+    "phase": 6,
+    "workstream": "G",
+    "description": "Manual sync flags set the offset",
+    "steps": [
+      "Run render with --offset-ms 1234, then with --sync-at video=00:01:23.4 lap=2",
+      "See each offset reported and used"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "G06",
+    "phase": 6,
+    "workstream": "G",
+    "description": "Gate crossings are found to the millisecond",
+    "steps": [
+      "Run the gate crossing test on a synthetic path with known crossings",
+      "See every crossing time within 1 ms"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "G07",
+    "phase": 6,
+    "workstream": "G",
+    "description": "A fixture .xrk yields the lap table the logger reports",
+    "steps": [
+      "Run the laps test on the fixture .xrk",
+      "See lap numbers and times equal to the logger's own"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "G08",
+    "phase": 6,
+    "workstream": "G",
+    "description": "float16 channels are cast to float32 before arithmetic",
+    "steps": [
+      "Run the unit test that sums a long float16 channel",
+      "See no overflow and the same result as a float32 reference"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "G09",
+    "phase": 6,
+    "workstream": "G",
+    "description": "The gpmf adapter reads GPS5 and GPS9 and resamples them",
+    "steps": [
+      "Run the adapter on a GPS5 sample and a GPS9 sample",
+      "See both return the common table at the same rate, and a HERO12 file report no GPS"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "G10",
+    "phase": 6,
+    "workstream": "G",
+    "description": "The csv adapter maps another logger's columns through YAML",
+    "steps": [
+      "Run inspect on a CSV fixture with a mapping file",
+      "See the common table and laps"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "G11",
+    "phase": 6,
+    "workstream": "G",
+    "description": "Each widget renders like its stored reference image",
+    "steps": [
+      "Run the rendering tests",
+      "See every widget's frame within tolerance of its stored image"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "G12",
+    "phase": 6,
+    "workstream": "G",
+    "description": "A widget hides itself when its channel is missing",
+    "steps": [
+      "Render with a layout that includes RPM on data without RPM",
+      "See the RPM widget absent and no error"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "G13",
+    "phase": 6,
+    "workstream": "G",
+    "description": "The encoder is picked by machine",
+    "steps": [
+      "Run the encoder selection test with NVIDIA, Apple Silicon and neither simulated",
+      "See h264_nvenc, h264_videotoolbox and libx264 chosen"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "G14",
+    "phase": 6,
+    "workstream": "G",
+    "description": "A 20-second sample produces an MP4 that passes ffprobe checks",
+    "steps": [
+      "Run gtv-overlay render on the 20-second sample",
+      "See ffprobe report the expected length, 30 fps, 1080p, about 8 Mbps and faststart"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "G15",
+    "phase": 6,
+    "workstream": "G",
+    "description": "The output carries video and audio only, with no data track or location metadata",
+    "steps": [
+      "Run ffprobe and exiftool on the rendered file",
+      "See two streams only and no GPS or location tags"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "G16",
+    "phase": 6,
+    "workstream": "G",
+    "description": "gtv-overlay check writes a contact sheet at each lap line",
+    "steps": [
+      "Run gtv-overlay check on a rendered file",
+      "See one frame per computed lap line, labelled with lap and time"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "G17",
+    "phase": 6,
+    "workstream": "G",
+    "description": "gtv-overlay publish uploads in resumable chunks and creates a draft",
+    "steps": [
+      "Run publish against the local stack with a tool token",
+      "Interrupt the upload once and see it resume rather than restart",
+      "See the draft session on /coach"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "G18",
+    "phase": 6,
+    "workstream": "G",
+    "description": "gtv-overlay tracks new defines a gate from one lap",
+    "steps": [
+      "Run tracks new on a fixture lap",
+      "See a track file with a two-point gate that the lap test then uses"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "G19",
+    "phase": 6,
+    "workstream": "G",
+    "description": "Rendering runs at least at real-time speed on both target machines",
+    "steps": [
+      "Time a render on a Windows machine with an NVIDIA card and on Apple Silicon",
+      "Record both figures in docs/STACK.md"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "G20",
+    "phase": 6,
+    "workstream": "G",
+    "description": "The owner confirms sync on the team's own footage",
+    "steps": [
+      "Run gtv-overlay process on the team's matched GoPro and .xrk pair",
+      "The owner checks the contact sheet and confirms the lap lines match"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "H01",
+    "phase": 7,
+    "workstream": "H",
+    "description": "Academy overview, programme and scholarship pages are editable in admin",
+    "steps": [
+      "Edit the programme text in admin",
+      "See /wired-to-win and /wired-to-win/scholarship update"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "H02",
+    "phase": 7,
+    "workstream": "H",
+    "description": "Seasons and winners: current winners featured, past seasons archived",
+    "steps": [
+      "Add two seasons with winners in admin",
+      "See the current season featured on /wired-to-win and the past one on /wired-to-win/winners/[season]"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "H03",
+    "phase": 7,
+    "workstream": "H",
+    "description": "A minor's entry shows first name and last initial unless the guardian chose otherwise",
+    "steps": [
+      "Publish a minor winner with consent",
+      "See first name and last initial",
+      "Record the guardian's choice of full name and see it shown"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "H04",
+    "phase": 7,
+    "workstream": "H",
+    "description": "Academy pages load no third-party scripts until the social section is reached",
+    "steps": [
+      "Load /wired-to-win with the network panel open",
+      "See no third-party requests until scrolling to the social section"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "H05",
+    "phase": 7,
+    "workstream": "H",
+    "description": "The support page shows Patreon tier cards and the link",
+    "steps": [
+      "Open /wired-to-win/support",
+      "See tier cards from admin and a link to the Patreon page"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "INV-07",
+    "phase": 7,
+    "workstream": "H",
+    "description": "Invariant 7: a scholarship winner cannot be published until media consent is recorded",
+    "steps": [
+      "Try to publish a winner without consent from the admin screen",
+      "Try the same with a direct request and a direct update",
+      "See all refused; record consent and see it publish"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "I01",
+    "phase": 8,
+    "workstream": "I",
+    "description": "The listing form takes every field and up to twelve photos",
+    "steps": [
+      "Create a listing with category, class, chassis, engine, year, condition, price, area, description and twelve photos",
+      "Try a thirteenth photo and see it refused"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "I02",
+    "phase": 8,
+    "workstream": "I",
+    "description": "Uploaded photos are resized and lose their location data",
+    "steps": [
+      "Upload a phone photo with a GPS tag",
+      "Download it back from the listing",
+      "See it resized and exiftool show no GPS tags"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "I03",
+    "phase": 8,
+    "workstream": "I",
+    "description": "A new listing is invisible until staff approve it",
+    "steps": [
+      "Submit a listing",
+      "See it absent from /classifieds and its page refused to others",
+      "Approve it in the review queue and see it appear"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "I04",
+    "phase": 8,
+    "workstream": "I",
+    "description": "Reported listings go to the staff queue",
+    "steps": [
+      "Report a listing as another user",
+      "See it in the admin queue with the reason"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "I05",
+    "phase": 8,
+    "workstream": "I",
+    "description": "A listing expires on day 60 and returns after renewal",
+    "steps": [
+      "Set a test clock 60 days ahead",
+      "See the listing expired and the seller emailed",
+      "Renew it and see it active again"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "I06",
+    "phase": 8,
+    "workstream": "I",
+    "description": "Sellers mark a listing as sold",
+    "steps": [
+      "Mark a listing sold",
+      "See it labelled sold and closed to new messages"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "I07",
+    "phase": 8,
+    "workstream": "I",
+    "description": "Browse with search and filters, and listing pages carry structured data",
+    "steps": [
+      "Search and filter by category, class, price and area",
+      "Validate a listing page's structured data with no errors"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "I08",
+    "phase": 8,
+    "workstream": "I",
+    "description": "Buyer and seller exchange messages without seeing each other's email",
+    "steps": [
+      "Message a seller as a buyer and reply as the seller",
+      "See the thread on both sides with a scam warning",
+      "See neither email in the pages, the API responses or the notification emails' visible text"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "I09",
+    "phase": 8,
+    "workstream": "I",
+    "description": "Rate limits stop message and listing floods",
+    "steps": [
+      "Send messages faster than the limit",
+      "See further sends refused with a clear message"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "I10",
+    "phase": 8,
+    "workstream": "I",
+    "description": "Only verified adult accounts can post listings",
+    "steps": [
+      "Try to post from an unverified account",
+      "See it refused until the email is verified"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "INV-08",
+    "phase": 8,
+    "workstream": "I",
+    "description": "Invariant 8: a seller's email, phone and postal code are never rendered",
+    "steps": [
+      "Create a listing with all three filled",
+      "Search the listing page HTML, its API response and the browse page for each value",
+      "See none of them"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "INV-11b",
+    "phase": 8,
+    "workstream": "I",
+    "description": "Invariant 11, classifieds: a driver login cannot create a listing or send or read classifieds messages",
+    "steps": [
+      "Sign in as a driver login",
+      "Try to create a listing and to open and send messages through the UI and the API",
+      "See every attempt refused"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "J01",
+    "phase": 9,
+    "workstream": "J",
+    "description": "Logs hold no personal data",
+    "steps": [
+      "Run through sign-up, checkout and a classifieds message on the preview",
+      "Search the logs for the test email, name and phone",
+      "See none of them"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "J02",
+    "phase": 9,
+    "workstream": "J",
+    "description": "A nightly backup runs, and a restore into a blank project produces a working site",
+    "steps": [
+      "See last night's backup",
+      "Restore it into a blank Supabase project and point a local app at it",
+      "Sign in, open an order and play a session"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "J03",
+    "phase": 9,
+    "workstream": "J",
+    "description": "Staff can finish every task in docs/CONTENT_NEEDED.md from the admin screens",
+    "steps": [
+      "Walk the list as an admin",
+      "Complete each item in admin without touching the database"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "K01",
+    "phase": 9,
+    "workstream": "K",
+    "description": "Every features.json entry passes with evidence",
+    "steps": [
+      "Run node scripts/guard-features.mjs --open N for every phase",
+      "See 0 for each, and evidence on every entry"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "K02",
+    "phase": 9,
+    "workstream": "K",
+    "description": "No [[OWNER: ...]] marker remains on a public page",
+    "steps": [
+      "Crawl the preview and search every page for [[OWNER:",
+      "See none"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "K03",
+    "phase": 9,
+    "workstream": "K",
+    "description": "The site passes a WCAG 2.2 AA review",
+    "steps": [
+      "Run automated checks on every page type",
+      "Check focus order, contrast, target size and form errors by hand on the key flows",
+      "Record and fix every failure"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "K04",
+    "phase": 9,
+    "workstream": "K",
+    "description": "Key pages perform well on a phone",
+    "steps": [
+      "Run Lighthouse mobile on home, a product, a lesson and a session page",
+      "Record the scores and Core Web Vitals in the evidence"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "K05",
+    "phase": 9,
+    "workstream": "K",
+    "description": "Dependencies have no known high or critical vulnerability",
+    "steps": [
+      "Run npm audit and the Python audit",
+      "See none at high or critical, or each one recorded with a reason"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "K06",
+    "phase": 9,
+    "workstream": "K",
+    "description": "Security headers are set",
+    "steps": [
+      "Request each page type from the preview",
+      "See a content security policy, HSTS, frame protection and referrer policy"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "K07",
+    "phase": 9,
+    "workstream": "K",
+    "description": "Every write endpoint is rate limited",
+    "steps": [
+      "List every route that writes",
+      "Exceed each limit in a test and see it refused"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "K08",
+    "phase": 9,
+    "workstream": "K",
+    "description": "A staff runbook covers daily operations",
+    "steps": [
+      "Open docs/RUNBOOK.md",
+      "See orders, refunds, classifieds review, coach tokens, restores and the launch steps written for staff"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "K09",
+    "phase": 9,
+    "workstream": "K",
+    "description": "Every product on sale shows its own photo and SKU",
+    "steps": [
+      "Run the catalogue report on the preview",
+      "See no active product or variant missing a SKU or its own photo, and no photo shared without the shared mark"
+    ],
+    "passes": false,
+    "evidence": ""
+  },
+  {
+    "id": "K10",
+    "phase": 9,
+    "workstream": "K",
+    "description": "The section 11 checklist is complete up to the owner's steps",
+    "steps": [
+      "Walk docs/BRIEF.md section 11",
+      "Mark each item done or waiting on the owner, with what is needed"
+    ],
+    "passes": false,
+    "evidence": ""
+  }
+]
