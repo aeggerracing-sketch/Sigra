@@ -15,6 +15,18 @@ The current store has four placeholder products that all share one Alpinestars l
 - If one photo truly covers several SKUs (a colour shown once for all sizes), say so and staff mark it as shared.
 - Kart models for the SODI page: model names, new or used, and whether to show prices or "request a quote".
 
+## Phase 1 questions (asked 2026-12-03)
+
+1. The look: approve the style guide and home page on the PR #2 preview, or say what to change.
+2. Wired to Win: what launch date or status to show (the home page has a marker; the current site still says "Coming 2026").
+3. Experience figure: "over 39 combined years" (Go Racing) or "over 40 years" (About)?
+4. Dealer wording: "exclusive SODI kart dealer and team for the North American Pacific Northwest Region" (used on the draft home page) or "official Pacific Northwest Regional dealer"?
+5. Ariel Egger's title on the Team page: "Founder / Interior Designer" as on the current site?
+6. May the obvious typos be fixed when copy moves ("Saftey", "LEARING", "ACCESIBILITY", "don't have spend")?
+7. Service requests and quote requests: which address should receive them (sigraracedevelopment@gmail.com?), and which email service to use for sending (Resend or Postmark; either needs an account).
+8. Facebook: the current site links to a Facebook profile; send the page link if it should appear.
+9. Error monitoring (B18) needs an account with a monitoring service (Sentry's free plan is the usual choice).
+
 ## Business and brand
 
 - [ ] Logo files (vector), colour values, and team photography

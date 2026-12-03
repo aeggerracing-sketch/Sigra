@@ -1,5 +1,37 @@
 # Progress
 
+## 2026-12-03 · Phase 1, part 1: style guide and home page draft (look approval pending)
+
+This chat session could reach GitHub and the owner's Chrome, but not npm or the preview sites from its shell, so builds, tests and screenshots ran on GitHub Actions and Hostinger.
+
+### Done
+
+- Branch `phase-1` from `phase-0` (PR #1 is not merged yet: the merge is the owner's). PR #2 (`phase-1` into `phase-0`) gets its own Hostinger preview: **https://desired-yellowgreen-dove-46.hostingersite.com**.
+- A14: the current site's photos, logo and images.json captured by a new workflow on GitHub (`.github/workflows/capture-site-images.yml`), since Claude's shell cannot reach gainthevictory.com.
+- Design tokens (app/globals.css, lib/tokens.ts): logo navy, orange, black, white, plus the current site's asphalt, pit, light band and hover orange. Every text pairing is AA or better, unit-tested.
+- Type: Barlow Condensed for display, buttons and lap times; Montserrat for body.
+- Components: header with mobile menu and skip link, footer, buttons (square corners), fields, photo tiles, section heading with the arrow rule, owner marker.
+- /styleguide (B01) and the home page (B02) with the team's photos and migrated copy.
+- Screenshot workflow (`.github/workflows/screenshots.yml`): builds like Hostinger, takes full-page shots at 390 and 1440 px, reports sideways scroll and page errors, publishes to the `screenshots` branch.
+- Smoke test now checks the home page and the style guide; background prefetches of pages not built yet are ignored.
+- features.json: A14, B01, B02 pass with evidence.
+
+### CI
+
+PR #2, workflow `check`, green on a3b8762 (types, lint, unit tests, policy tests, db reset, smoke on next build/start). Screenshots workflow green on a3b8762: all four views status 200, no sideways scroll, no page errors.
+
+### Next
+
+1. Owner approves the look (or names what to change) on the PR #2 preview. That is the phase 1 gate in section 9; no other page is built until then.
+2. Then: Team, Go Racing, SODI, Contact and legal shells (B03 to B07), forms with Turnstile and the database (B08 to B10), redirects, metadata, sitemap and structured data (B11 to B14), Lighthouse and keyboard checks (B15, B16), placeholder sweep (B17), error monitoring (B18).
+3. After PR #1 merges: retarget PR #2 to `main`, switch the Hostinger web app to `main`, pass A15.
+
+### Owner actions waiting
+
+- Merge PR #1 on GitHub (the Phase 0 sign-off). This session's attempt to merge it was blocked; merges stay with the owner.
+- Look at the draft and approve it or say what to change.
+- Answer the Phase 1 questions in docs/CONTENT_NEEDED.md ("Phase 1 questions").
+
 ## 2026-12-02 · Session 0, part 2 (GitHub and the owner's Chrome; no package installs)
 
 This session could reach GitHub (clone, push, CI logs) and drive the owner's Chrome, but npm, PyPI, Docker and gainthevictory.com were blocked from its shell. Scaffolds were written from the official templates and verified by CI, which installs, builds and tests everything.
