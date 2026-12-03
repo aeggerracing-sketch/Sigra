@@ -1,0 +1,435 @@
+{
+  "captured_at": "2026-12-03T21:46:05.891Z",
+  "site": "https://gainthevictory.com",
+  "counts": {
+    "template-placeholder": 10,
+    "video-thumbnail": 3,
+    "logo": 1,
+    "photo": 19,
+    "site-graphic": 1,
+    "product-placeholder": 4
+  },
+  "images": [
+    {
+      "file": null,
+      "source_url": "https://assets.zyrosite.com/Rdvf5cFFBEHR7VII/untitled-design-7-Yph9vLwtKoO1zbxA.png",
+      "page": "/",
+      "pages": [
+        "/",
+        "/shop",
+        "/courses",
+        "/go-racing",
+        "/about",
+        "/sodi-classifieds",
+        "/sigra-apparel"
+      ],
+      "alt": "black and white bed linen",
+      "kind": "template-placeholder"
+    },
+    {
+      "file": null,
+      "source_url": "https://assets.zyrosite.com/Rdvf5cFFBEHR7VII/modern-automotive-racing-car-intro-video-4-MFanaWW3gwcZmPux.gif",
+      "page": "/",
+      "pages": [
+        "/",
+        "/go-racing"
+      ],
+      "alt": "black and white bed linen",
+      "kind": "template-placeholder"
+    },
+    {
+      "file": null,
+      "source_url": "https://i.ytimg.com/vi/_opKEl0GJnw/hqdefault.jpg",
+      "page": "/",
+      "pages": [
+        "/"
+      ],
+      "alt": "",
+      "kind": "video-thumbnail",
+      "video_url": "https://www.youtube.com/watch?v=_opKEl0GJnw"
+    },
+    {
+      "file": null,
+      "source_url": "https://i.ytimg.com/vi/Orq_Npvj7Vs/hqdefault.jpg",
+      "page": "/",
+      "pages": [
+        "/"
+      ],
+      "alt": "",
+      "kind": "video-thumbnail",
+      "video_url": "https://www.youtube.com/watch?v=Orq_Npvj7Vs"
+    },
+    {
+      "file": null,
+      "source_url": "https://i.ytimg.com/vi/6LnWqR9lsZk/hqdefault.jpg",
+      "page": "/",
+      "pages": [
+        "/"
+      ],
+      "alt": "",
+      "kind": "video-thumbnail",
+      "video_url": "https://www.youtube.com/watch?v=6LnWqR9lsZk"
+    },
+    {
+      "file": "brand/logo.png",
+      "source_url": "https://assets.zyrosite.com/Rdvf5cFFBEHR7VII/srd-tent-graphics-1-6wIlxdoEPpinjCCY.png",
+      "page": "/",
+      "pages": [
+        "/",
+        "/shop",
+        "/courses",
+        "/wired-to-win",
+        "/go-racing",
+        "/about",
+        "/sodi-kart",
+        "/sodi-classifieds",
+        "/sigra-apparel",
+        "/alpinestar-safety-gear",
+        "/sodi-kart-masterpiece",
+        "/sodi-kart-model-x",
+        "/sodi-kart-model-x-1",
+        "/sodi-kart-model-x-4"
+      ],
+      "alt": "Sigra Race Development logo",
+      "kind": "logo"
+    },
+    {
+      "file": "images/home/0sigradsc09391-fyfRKUzMFOueGIQg.jpg",
+      "source_url": "https://assets.zyrosite.com/Rdvf5cFFBEHR7VII/0sigradsc09391-fyfRKUzMFOueGIQg.jpg",
+      "page": "/",
+      "pages": [
+        "/",
+        "/go-racing"
+      ],
+      "alt": "",
+      "kind": "photo"
+    },
+    {
+      "file": "images/home/13dsc01785-vwwdwulPKogE6OCP.jpg",
+      "source_url": "https://assets.zyrosite.com/Rdvf5cFFBEHR7VII/13dsc01785-vwwdwulPKogE6OCP.jpg",
+      "page": "/",
+      "pages": [
+        "/",
+        "/go-racing"
+      ],
+      "alt": "",
+      "kind": "photo"
+    },
+    {
+      "file": "images/home/2-VuyLp8w9LvpT7IXT.png",
+      "source_url": "https://assets.zyrosite.com/Rdvf5cFFBEHR7VII/2-VuyLp8w9LvpT7IXT.png",
+      "page": "/",
+      "pages": [
+        "/"
+      ],
+      "alt": "",
+      "kind": "photo"
+    },
+    {
+      "file": "images/home/26sigradsc02644-U8cETWNJqvBPqzia.jpg",
+      "source_url": "https://assets.zyrosite.com/Rdvf5cFFBEHR7VII/26sigradsc02644-U8cETWNJqvBPqzia.jpg",
+      "page": "/",
+      "pages": [
+        "/",
+        "/go-racing"
+      ],
+      "alt": "",
+      "kind": "photo"
+    },
+    {
+      "file": "images/home/925dsc01793-qEZYGuSuc0FFUvc4.jpg",
+      "source_url": "https://assets.zyrosite.com/Rdvf5cFFBEHR7VII/925dsc01793-qEZYGuSuc0FFUvc4.jpg",
+      "page": "/",
+      "pages": [
+        "/"
+      ],
+      "alt": "",
+      "kind": "photo"
+    },
+    {
+      "file": "images/home/sigra-and-alpinestars-logos-W4F6GN8oa23sCth9.png",
+      "source_url": "https://assets.zyrosite.com/Rdvf5cFFBEHR7VII/sigra-and-alpinestars-logos-W4F6GN8oa23sCth9.png",
+      "page": "/",
+      "pages": [
+        "/"
+      ],
+      "alt": "",
+      "kind": "photo"
+    },
+    {
+      "file": "images/home/sodi-logo-1-T2qYdL43RIumakDU.png",
+      "source_url": "https://assets.zyrosite.com/Rdvf5cFFBEHR7VII/sodi-logo-1-T2qYdL43RIumakDU.png",
+      "page": "/",
+      "pages": [
+        "/"
+      ],
+      "alt": "",
+      "kind": "photo"
+    },
+    {
+      "file": "images/home/untitled-design-7-MThIMWoSDDfVEYyt.png",
+      "source_url": "https://assets.zyrosite.com/Rdvf5cFFBEHR7VII/untitled-design-7-MThIMWoSDDfVEYyt.png",
+      "page": "/",
+      "pages": [
+        "/"
+      ],
+      "alt": "",
+      "kind": "photo"
+    },
+    {
+      "file": "images/home/wired-to-win-1-y0JMRiHJDYAxuTse.png",
+      "source_url": "https://assets.zyrosite.com/Rdvf5cFFBEHR7VII/wired-to-win-1-y0JMRiHJDYAxuTse.png",
+      "page": "/",
+      "pages": [
+        "/"
+      ],
+      "alt": "",
+      "kind": "photo"
+    },
+    {
+      "file": "images/site/untitled-design-4-S4kFHa9GCSw2iJVr.png",
+      "source_url": "https://assets.zyrosite.com/Rdvf5cFFBEHR7VII/untitled-design-4-S4kFHa9GCSw2iJVr.png",
+      "page": "/",
+      "pages": [
+        "/",
+        "/shop",
+        "/courses",
+        "/wired-to-win",
+        "/go-racing",
+        "/about",
+        "/sodi-kart",
+        "/sodi-classifieds",
+        "/sigra-apparel",
+        "/alpinestar-safety-gear",
+        "/sodi-kart-masterpiece",
+        "/sodi-kart-model-x",
+        "/sodi-kart-model-x-1",
+        "/sodi-kart-model-x-4"
+      ],
+      "alt": "",
+      "kind": "site-graphic"
+    },
+    {
+      "file": null,
+      "source_url": "https://images.unsplash.com/photo-1584443348278-4789e86c7373?auto=format&fit=crop&w=328&h=349",
+      "page": "/shop",
+      "pages": [
+        "/shop"
+      ],
+      "alt": "black blue and yellow textile",
+      "kind": "template-placeholder"
+    },
+    {
+      "file": null,
+      "source_url": "https://images.unsplash.com/photo-1584443348278-4789e86c7373?auto=format&fit=crop&w=360&h=351",
+      "page": "/shop",
+      "pages": [
+        "/shop"
+      ],
+      "alt": "black blue and yellow textile",
+      "kind": "template-placeholder"
+    },
+    {
+      "file": null,
+      "source_url": "https://images.unsplash.com/photo-1563164232-b6ee5dd3e821?auto=format&fit=crop&w=328&h=348",
+      "page": "/shop",
+      "pages": [
+        "/shop"
+      ],
+      "alt": "a man riding a skateboard down the side of a ramp",
+      "kind": "template-placeholder"
+    },
+    {
+      "file": null,
+      "source_url": "https://images.unsplash.com/photo-1563164232-b6ee5dd3e821?auto=format&fit=crop&w=360&h=351",
+      "page": "/shop",
+      "pages": [
+        "/shop"
+      ],
+      "alt": "a man riding a skateboard down the side of a ramp",
+      "kind": "template-placeholder"
+    },
+    {
+      "file": null,
+      "source_url": "https://images.unsplash.com/photo-1586522471252-68f4b108ff2a?auto=format&fit=crop&w=328&h=348",
+      "page": "/shop",
+      "pages": [
+        "/shop"
+      ],
+      "alt": "white concrete building during daytime",
+      "kind": "template-placeholder"
+    },
+    {
+      "file": null,
+      "source_url": "https://images.unsplash.com/photo-1586522471252-68f4b108ff2a?auto=format&fit=crop&w=360&h=351",
+      "page": "/shop",
+      "pages": [
+        "/shop"
+      ],
+      "alt": "white concrete building during daytime",
+      "kind": "template-placeholder"
+    },
+    {
+      "file": "images/courses/925dsc01743-T3MHSgA5kjny6VjF.jpg",
+      "source_url": "https://assets.zyrosite.com/Rdvf5cFFBEHR7VII/925dsc01743-T3MHSgA5kjny6VjF.jpg",
+      "page": "/courses",
+      "pages": [
+        "/courses"
+      ],
+      "alt": "",
+      "kind": "photo"
+    },
+    {
+      "file": null,
+      "source_url": "https://images.unsplash.com/photo-1657637096596-e96c2622b0ab?auto=format&fit=crop&w=328&h=114",
+      "page": "/wired-to-win",
+      "pages": [
+        "/wired-to-win"
+      ],
+      "alt": "A vibrant photo of the Sigra Race Development team tent at a sunny Canby kart track, with drivers gearing up and karts lined up ready to race.",
+      "kind": "template-placeholder"
+    },
+    {
+      "file": null,
+      "source_url": "https://images.unsplash.com/photo-1657637096596-e96c2622b0ab?auto=format&fit=crop&w=360&h=246",
+      "page": "/wired-to-win",
+      "pages": [
+        "/wired-to-win"
+      ],
+      "alt": "A vibrant photo of the Sigra Race Development team tent at a sunny Canby kart track, with drivers gearing up and karts lined up ready to race.",
+      "kind": "template-placeholder"
+    },
+    {
+      "file": "images/go-racing/003dsc08739-1-94TjA7vLbV2H76ZI.jpg",
+      "source_url": "https://assets.zyrosite.com/Rdvf5cFFBEHR7VII/003dsc08739-1-94TjA7vLbV2H76ZI.jpg",
+      "page": "/go-racing",
+      "pages": [
+        "/go-racing",
+        "/about"
+      ],
+      "alt": "",
+      "kind": "photo"
+    },
+    {
+      "file": "images/go-racing/1-WfcSMpmkFjOFbjrX.png",
+      "source_url": "https://assets.zyrosite.com/Rdvf5cFFBEHR7VII/1-WfcSMpmkFjOFbjrX.png",
+      "page": "/go-racing",
+      "pages": [
+        "/go-racing"
+      ],
+      "alt": "",
+      "kind": "photo"
+    },
+    {
+      "file": "images/go-racing/img_8038-KHkhDIQZGyjfj8st.JPG",
+      "source_url": "https://assets.zyrosite.com/Rdvf5cFFBEHR7VII/img_8038-KHkhDIQZGyjfj8st.JPG",
+      "page": "/go-racing",
+      "pages": [
+        "/go-racing",
+        "/about"
+      ],
+      "alt": "",
+      "kind": "photo"
+    },
+    {
+      "file": "images/go-racing/untitled-design-5-Yb0ASgPPWXUWgxxl.png",
+      "source_url": "https://assets.zyrosite.com/Rdvf5cFFBEHR7VII/untitled-design-5-Yb0ASgPPWXUWgxxl.png",
+      "page": "/go-racing",
+      "pages": [
+        "/go-racing"
+      ],
+      "alt": "",
+      "kind": "photo"
+    },
+    {
+      "file": "images/go-racing/wired-to-win-93B64vIdWqjot8fN.gif",
+      "source_url": "https://assets.zyrosite.com/Rdvf5cFFBEHR7VII/wired-to-win-93B64vIdWqjot8fN.gif",
+      "page": "/go-racing",
+      "pages": [
+        "/go-racing"
+      ],
+      "alt": "",
+      "kind": "photo"
+    },
+    {
+      "file": "images/about/14650306_1442501412444127_4901730879584089861_n-MC8FNuYbIgtCCaUk.jpg",
+      "source_url": "https://assets.zyrosite.com/Rdvf5cFFBEHR7VII/14650306_1442501412444127_4901730879584089861_n-MC8FNuYbIgtCCaUk.jpg",
+      "page": "/about",
+      "pages": [
+        "/about"
+      ],
+      "alt": "",
+      "kind": "photo"
+    },
+    {
+      "file": "images/about/190102646_10220447555244679_3068552760141346713_n-ZDuOQST9tXx7X9NI.jpg",
+      "source_url": "https://assets.zyrosite.com/Rdvf5cFFBEHR7VII/190102646_10220447555244679_3068552760141346713_n-ZDuOQST9tXx7X9NI.jpg",
+      "page": "/about",
+      "pages": [
+        "/about"
+      ],
+      "alt": "",
+      "kind": "photo"
+    },
+    {
+      "file": "images/about/sigra-and-alpinestars-logos-uf8y2c50PzcwhpDB.png",
+      "source_url": "https://assets.zyrosite.com/Rdvf5cFFBEHR7VII/sigra-and-alpinestars-logos-uf8y2c50PzcwhpDB.png",
+      "page": "/about",
+      "pages": [
+        "/about"
+      ],
+      "alt": "",
+      "kind": "photo"
+    },
+    {
+      "file": "images/about/untitled-design-9-KoxPV4VJTICaa7nG.png",
+      "source_url": "https://assets.zyrosite.com/Rdvf5cFFBEHR7VII/untitled-design-9-KoxPV4VJTICaa7nG.png",
+      "page": "/about",
+      "pages": [
+        "/about"
+      ],
+      "alt": "",
+      "kind": "photo"
+    },
+    {
+      "file": null,
+      "source_url": "https://cdn.zyrosite.com/cdn-ecommerce/store_01KAPM7T0W4JZZ3BJKXGNSHXB6/assets/673ef3a2-1371-4c25-ae22-cba08a830d90.png",
+      "page": "/sodi-kart-masterpiece",
+      "pages": [
+        "/sodi-kart-masterpiece"
+      ],
+      "alt": "Sigra Alpinestars 2026 Hoodie",
+      "kind": "product-placeholder"
+    },
+    {
+      "file": null,
+      "source_url": "https://cdn.zyrosite.com/cdn-ecommerce/store_01KAPM7T0W4JZZ3BJKXGNSHXB6/assets/c4754517-4610-4239-8197-fb5a81b4fcee.png",
+      "page": "/sodi-kart-model-x",
+      "pages": [
+        "/sodi-kart-model-x"
+      ],
+      "alt": "SIGRA Alpinestars Jacket",
+      "kind": "product-placeholder"
+    },
+    {
+      "file": null,
+      "source_url": "https://cdn.zyrosite.com/cdn-ecommerce/store_01KAPM7T0W4JZZ3BJKXGNSHXB6/assets/4dd2bd22-9031-4ff9-90c1-a89e9e01c3ae.png",
+      "page": "/sodi-kart-model-x-1",
+      "pages": [
+        "/sodi-kart-model-x-1"
+      ],
+      "alt": "Sigra Alpinestars Suit",
+      "kind": "product-placeholder"
+    },
+    {
+      "file": null,
+      "source_url": "https://cdn.zyrosite.com/cdn-ecommerce/store_01KAPM7T0W4JZZ3BJKXGNSHXB6/assets/c3adfdfd-004a-4f93-9d44-200943ee8f9c.png",
+      "page": "/sodi-kart-model-x-4",
+      "pages": [
+        "/sodi-kart-model-x-4"
+      ],
+      "alt": "SIGRA Alpinestars Team Polo",
+      "kind": "product-placeholder"
+    }
+  ]
+}
