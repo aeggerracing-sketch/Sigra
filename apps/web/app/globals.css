@@ -1,19 +1,63 @@
 @import "tailwindcss";
 
-/* Phase 0 skeleton only. Phase 1 replaces this with tokens taken from
-   content-migration/brand (docs/BRIEF.md section 9, design direction). */
-:root {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+/* Design tokens. Colours come from content-migration/brand: the logo's navy, orange,
+   black and white, plus the dark surfaces and light band the current site uses.
+   lib/tokens.ts lists the same values for /styleguide; a unit test keeps them in step. */
+@theme {
+  --color-asphalt: #1d1e20; /* page background */
+  --color-pit: #0d141a; /* deep panels, text on orange */
+  --color-navy: #1a1f5d; /* logo navy: feature bands */
+  --color-signal: #ff5e04; /* logo orange: actions, highlights */
+  --color-signal-deep: #d85e1a; /* pressed and hover orange */
+  --color-paddock: #dadce0; /* light band */
+  --color-chalk: #ffffff; /* text on dark */
+  --color-ink: #000000; /* logo black */
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-barlow-condensed), "Arial Narrow", ui-sans-serif, sans-serif;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: system-ui, sans-serif;
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    background-color: var(--color-asphalt);
+    color: var(--color-chalk);
+    font-family: var(--font-sans);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-signal);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--color-signal);
+    color: var(--color-pit);
+  }
+}
+
+@utility container-site {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 80rem;
+  padding-inline: 1.25rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* The orange rule under section headings: a short bar ending in the logo's arrow point. */
+@utility arrow-rule {
+  display: block;
+  width: 4.5rem;
+  height: 0.375rem;
+  background-color: var(--color-signal);
+  clip-path: polygon(0 0, 82% 0, 100% 50%, 82% 100%, 0 100%);
 }

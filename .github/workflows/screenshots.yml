@@ -1,0 +1,65 @@
+name: screenshots
+
+# Design review: builds the web app the way Hostinger does (next build, next start),
+# takes full-page screenshots at 390 px and 1440 px, and publishes them to the
+# `screenshots` branch (replaced on every run), where a Claude session can read them.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['phase-*']
+    paths: ['apps/web/**', '.github/workflows/screenshots.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Install
+        working-directory: apps/web
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+          npx playwright install --with-deps chromium
+
+      - name: Build and start
+        working-directory: apps/web
+        run: |
+          npm run build
+          nohup npm run start > "$RUNNER_TEMP/next.log" 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:3000/api/health >/dev/null && exit 0
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/next.log"
+          exit 1
+
+      - name: Take screenshots
+        working-directory: apps/web
+        env:
+          PAGES: /,/styleguide
+        run: node scripts/screenshots.mjs "$RUNNER_TEMP/screens"
+
+      - name: Publish to the screenshots branch
+        if: always()
+        run: |
+          [ -d "$RUNNER_TEMP/screens" ] || exit 0
+          cd "$RUNNER_TEMP/screens"
+          echo "${{ github.ref_name }} ${{ github.sha }}" > SOURCE
+          git init -q -b screenshots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Screenshots of ${{ github.ref_name }} at ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" screenshots
