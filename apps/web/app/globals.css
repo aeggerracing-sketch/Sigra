@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+/* Phase 0 skeleton only. Phase 1 replaces this with tokens taken from
+   content-migration/brand (docs/BRIEF.md section 9, design direction). */
+:root {
+  --background: #0a0a0a;
+  --foreground: #ededed;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: system-ui, sans-serif;
+}

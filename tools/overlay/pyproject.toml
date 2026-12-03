@@ -1,0 +1,27 @@
+[project]
+name = "gtv-overlay"
+version = "0.1.0"
+description = "Burns kart telemetry onto GoPro footage and publishes sessions to gainthevictory.com (docs/BRIEF.md section 8)."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "typer>=0.29.3",
+]
+
+[project.scripts]
+gtv-overlay = "gtv_overlay.cli:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "slow: needs ffmpeg or real footage; ./scripts/check.sh skips these",
+]

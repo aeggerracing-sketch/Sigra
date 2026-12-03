@@ -5,14 +5,17 @@ Wired to Win academy and classifieds, plus a Python tool that burns telemetry
 onto GoPro footage. The specification is docs/BRIEF.md. Read the sections for
 the phase you are on, not the whole file.
 
-## Commands (confirm each once apps/web and tools/overlay exist)
-- Install:             ./scripts/init.sh
-- Start local stack:   ./scripts/init.sh
-- Fast check:          ./scripts/check.sh   (types, lint, unit tests, features guard)
+## Commands
+Needs Node 22.12+, Docker (running) and uv. CI runs the same scripts.
+- Install:             ./scripts/init.sh --ci   (installs, starts Supabase, writes apps/web/.env.local)
+- Start local stack:   ./scripts/init.sh        (the same, then runs the dev server on :3000)
+- Smoke test:          cd apps/web && SMOKE_REQUIRE_DB=1 npm run smoke   (starts or reuses the dev server)
+- Fast check:          ./scripts/check.sh   (features guard, types, lint, unit tests, policy tests, overlay tests)
 - Open entries:        node scripts/guard-features.mjs --open <phase> --verbose
 - One test file:       cd apps/web && npx vitest run <file>
-- End-to-end tests:    cd apps/web && npx playwright test
+- End-to-end tests:    cd apps/web && npm run test:e2e   (BASE_URL=<url> to run against the preview)
 - Reset local database: npx supabase db reset
+- Policy tests:        npx supabase test db
 - Python tool tests:   cd tools/overlay && uv run pytest
 
 ## Each session

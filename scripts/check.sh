@@ -31,7 +31,10 @@ else
 fi
 
 if [ -d supabase/tests ]; then
-  if npx --no-install supabase status >/dev/null 2>&1; then
+  if [ ! -d node_modules/supabase ]; then
+    echo "== database: Supabase CLI missing, run ./scripts/init.sh"
+    failed+=("database: CLI")
+  elif npx --no-install supabase status >/dev/null 2>&1; then
     run "database: policy tests" npx --no-install supabase test db
   elif [ "${CHECK_REQUIRE_DB:-0}" = "1" ]; then
     echo "== database: local stack is not running"

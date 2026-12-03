@@ -1,0 +1,16 @@
+{
+  "name": "gtv",
+  "private": true,
+  "description": "Repository tooling for gainthevictory.com. The web app lives in apps/web and has its own package.json.",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "check": "./scripts/check.sh",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db"
+  },
+  "devDependencies": {
+    "supabase": "3.5.0"
+  }
+}
