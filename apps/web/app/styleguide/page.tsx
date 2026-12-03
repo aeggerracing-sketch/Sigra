@@ -104,8 +104,8 @@ export default function StyleGuide() {
         <div className="grid gap-10 lg:grid-cols-2">
           <div className="space-y-6">
             <p className="text-sm text-chalk/80">Display: Barlow Condensed, uppercase</p>
-            <p className="font-display text-8xl font-extrabold uppercase leading-[0.88] tracking-tight">Hero 800</p>
-            <p className="font-display text-6xl font-bold uppercase leading-[0.95] tracking-tight">Section 700</p>
+            <p className="font-display text-6xl font-extrabold uppercase leading-[0.88] tracking-tight sm:text-8xl">Hero 800</p>
+            <p className="font-display text-5xl font-bold uppercase leading-[0.95] tracking-tight sm:text-6xl">Section 700</p>
             <p className="font-display text-4xl font-bold uppercase">Card title 700</p>
             <p className="font-display text-xl font-semibold uppercase tracking-[0.2em] text-signal">Kicker 600</p>
           </div>
@@ -124,13 +124,14 @@ export default function StyleGuide() {
         <h3 className="mt-14 font-display text-3xl font-bold uppercase">Lap times</h3>
         <p className="mt-2 text-sm text-chalk/80">Sample data to show the styles; not a real session.</p>
         <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_1.4fr]">
-          <div className="bg-pit p-8">
+          <div className="bg-pit p-6 sm:p-8">
             <p className="font-display text-lg font-semibold uppercase tracking-[0.2em] text-chalk/80">Best lap</p>
-            <p className="font-display text-8xl font-extrabold leading-none tabular-nums text-signal sm:text-9xl">
+            <p className="font-display text-6xl font-extrabold leading-none tabular-nums text-signal sm:text-9xl">
               1:03.337
             </p>
             <p className="mt-2 font-display text-2xl font-semibold uppercase tabular-nums">Lap 3 · 0.175 ahead of lap 4</p>
           </div>
+          <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <caption className="sr-only">Sample lap table</caption>
             <thead>
@@ -140,7 +141,7 @@ export default function StyleGuide() {
                 <th scope="col" className="py-3 font-semibold">To best</th>
               </tr>
             </thead>
-            <tbody className="font-display text-3xl tabular-nums">
+            <tbody className="font-display text-2xl tabular-nums sm:text-3xl">
               {sampleLaps.map((l) => (
                 <tr key={l.lap} className={`border-b border-chalk/10 ${l.best ? "text-signal" : ""}`}>
                   <td className="py-3 pr-4 font-semibold">
@@ -153,6 +154,7 @@ export default function StyleGuide() {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       </Block>
 

@@ -5,7 +5,7 @@ import type { ComponentProps } from "react";
 export type ButtonVariant = "primary" | "secondary" | "dark" | "text";
 
 const base =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-[2px] font-display text-lg font-semibold uppercase leading-none tracking-wider transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[2px] font-display text-lg font-semibold uppercase leading-none tracking-wider transition-colors disabled:cursor-not-allowed disabled:opacity-50";
 
 const variants: Record<ButtonVariant, string> = {
   primary: "bg-signal px-6 text-pit hover:bg-signal-deep",

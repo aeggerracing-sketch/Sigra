@@ -42,8 +42,19 @@ for (const width of widths) {
     await page.waitForTimeout(800);
     const name = `${route === "/" ? "home" : route.replace(/^\//, "").replace(/\//g, "-")}-${width}.png`;
     await page.screenshot({ path: path.join(out, name), fullPage: true });
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    const row = { page: route, width, status: res?.status() ?? null, sidewaysScrollPx: overflow, errors };
+    const { overflow, culprits } = await page.evaluate(() => {
+      const vw = document.documentElement.clientWidth;
+      const culprits = [];
+      for (const el of document.querySelectorAll("body *")) {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.right > vw + 1) {
+          const label = `${el.tagName.toLowerCase()}.${String(el.className).split(" ").slice(0, 4).join(".")}`;
+          culprits.push(`${label} (right edge ${Math.round(r.right)}px): ${(el.textContent || "").trim().slice(0, 40)}`);
+        }
+      }
+      return { overflow: document.documentElement.scrollWidth - vw, culprits: culprits.slice(0, 8) };
+    });
+    const row = { page: route, width, status: res?.status() ?? null, sidewaysScrollPx: overflow, culprits: overflow > 0 ? culprits : [], errors };
     report.push(row);
     console.log(JSON.stringify(row));
     page.removeAllListeners("pageerror");

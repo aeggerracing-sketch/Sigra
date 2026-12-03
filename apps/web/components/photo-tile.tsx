@@ -14,7 +14,7 @@ export function PhotoTile({ href, title, action, image, alt }: Props) {
   return (
     <Link
       href={href}
-      className="group relative isolate flex aspect-[4/5] flex-col justify-end overflow-hidden bg-pit p-6 sm:aspect-[3/4]"
+      className="group relative isolate flex aspect-[16/11] flex-col justify-end overflow-hidden bg-pit p-6 sm:aspect-[3/4]"
     >
       <Image
         src={image}

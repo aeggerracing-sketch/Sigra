@@ -16,7 +16,7 @@ export function SiteHeader() {
       </a>
       <div className="container-site relative flex h-18 items-center justify-between gap-6">
         <Link href="/" className="flex shrink-0 items-center" aria-label={`${site.name}, home`}>
-          <Image src={logo} alt="" sizes="120px" className="h-12 w-auto" loading="eager" />
+          <Image src={logo} alt="" sizes="140px" className="h-14 w-auto" loading="eager" />
         </Link>
         <nav aria-label="Main" className="hidden lg:block">
           <ul className="flex items-center gap-7">

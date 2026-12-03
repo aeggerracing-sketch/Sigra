@@ -3,11 +3,20 @@ import { expect, test } from "@playwright/test";
 // The smoke test CLAUDE.md asks for at the start of every session.
 // SMOKE_REQUIRE_DB=1 (set by CI and init.sh) also requires the local Supabase stack to answer.
 
+// Next.js prefetches linked routes in the background (URLs carrying `_rsc=`). While Phase 1
+// is under way some linked pages do not exist yet, so those prefetches 404; that is not an
+// error on the page under test. Every other console error or failed load still fails.
+function isBackgroundPrefetch(url: string): boolean {
+  return url.includes("_rsc=");
+}
+
 function collectErrors(page: import("@playwright/test").Page): string[] {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
-    if (m.type() === "error") errors.push(m.text());
+    if (m.type() !== "error") return;
+    if (m.text().startsWith("Failed to load resource") && isBackgroundPrefetch(m.location().url)) return;
+    errors.push(`${m.text()} ${m.location().url}`.trim());
   });
   return errors;
 }

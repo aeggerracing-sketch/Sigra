@@ -36,8 +36,10 @@ export default function Home() {
           className="-z-20 object-cover object-[60%_35%]"
         />
         <span aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-asphalt via-asphalt/55 to-ink/10" />
+        <span aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-ink/70 via-ink/25 to-transparent" />
         <div className="container-site pb-14 pt-40 sm:pb-20">
-          <p className="font-display text-xl font-semibold uppercase tracking-[0.2em] text-signal sm:text-2xl">
+          <p className="flex items-center gap-3 font-display text-xl font-semibold uppercase tracking-[0.2em] text-chalk sm:text-2xl">
+            <span aria-hidden="true" className="arrow-rule w-10" />
             Race ready. Race SODI.
           </p>
           <h1
@@ -61,7 +63,7 @@ export default function Home() {
       </section>
 
       {/* What the team does: four tiles */}
-      <section aria-labelledby="what-we-do" className="py-20 sm:py-28">
+      <section aria-labelledby="what-we-do" className="pt-20 sm:pt-28">
         <div className="container-site">
           <SectionHeading id="what-we-do">Team Sigra</SectionHeading>
           <p className="mt-6 max-w-2xl text-lg text-chalk/90">
@@ -128,23 +130,18 @@ export default function Home() {
             </div>
           </div>
           <div>
-            <p className="font-display text-lg font-semibold uppercase tracking-[0.2em] text-chalk/80">
-              SODI in 2025
-            </p>
-            <dl className="mt-4 grid gap-px bg-chalk/10 sm:grid-cols-2">
-              <div className="bg-pit p-6">
-                <dt className="font-display text-2xl font-semibold uppercase tracking-wide text-chalk/90">
-                  KZ World Champion
-                </dt>
-                <dd className="font-display text-8xl font-extrabold leading-none text-signal tabular-nums">2025</dd>
-              </div>
-              <div className="bg-pit p-6">
-                <dt className="font-display text-2xl font-semibold uppercase tracking-wide text-chalk/90">
-                  KZ SuperNats Champion
-                </dt>
-                <dd className="font-display text-8xl font-extrabold leading-none text-signal tabular-nums">2025</dd>
-              </div>
-            </dl>
+            <div className="border-l-4 border-signal pl-6 sm:pl-8">
+              <p className="font-display text-lg font-semibold uppercase tracking-[0.2em] text-chalk/80">
+                SODI in 2025
+              </p>
+              <p className="font-display text-8xl font-extrabold leading-[0.85] text-signal tabular-nums sm:text-9xl">
+                2025
+              </p>
+              <ul className="mt-6 space-y-3 font-display text-3xl font-bold uppercase leading-none tracking-tight sm:text-4xl">
+                <li>KZ World Champion</li>
+                <li>KZ SuperNats Champion</li>
+              </ul>
+            </div>
           </div>
         </div>
       </section>
@@ -159,7 +156,7 @@ export default function Home() {
           placeholder="blur"
           className="-z-20 object-cover object-[50%_40%]"
         />
-        <span aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-asphalt via-asphalt/85 to-asphalt/20" />
+        <span aria-hidden="true" className="absolute inset-0 -z-10 bg-asphalt/85 lg:bg-transparent lg:bg-linear-to-r lg:from-asphalt lg:via-asphalt/85 lg:to-asphalt/20" />
         <div className="container-site py-24 sm:py-36">
           <div className="max-w-xl">
             <SectionHeading id="race-with-sigra">Race with Sigra</SectionHeading>
