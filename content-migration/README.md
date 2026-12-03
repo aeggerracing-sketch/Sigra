@@ -19,10 +19,20 @@ No contact page, legal pages or blog exist on the current site.
 
 ## Not captured yet: image files
 
-Image addresses on the current site could not be exported in this pass, so no image files are saved here yet. The next session (with network access) downloads them:
+Neither Claude session so far could download from gainthevictory.com, so no image files are saved here yet. The capture is one command on any machine with Node 22 and internet access:
 
-1. For each address above, collect every `img` source (largest `srcset` entry) and CSS background image.
-2. Save files under `content-migration/images/<page>/` with a manifest `images.json` (`file, source_url, page, alt`).
-3. Save the logo to `brand/logo.*`.
-4. Skip the two template images (alt "black and white bed linen") and the four product images (all one shared Alpinestars logo; see products.md).
-5. The Instagram feed images belong to Instagram posts; link to the posts rather than copying them, unless the team supplies the originals.
+```sh
+node scripts/capture-site-images.mjs --dry-run   # list what it would save
+node scripts/capture-site-images.mjs             # save files and images.json, then commit them
+```
+
+It reads the 14 addresses above and writes:
+
+- `images/<page>/<file>`: the team's own photos at their original upload size (largest `srcset` entry if the original is not served);
+- `images/site/<file>`: graphics shown on every page;
+- `brand/logo.<ext>`: the header logo;
+- `images.json`: one row per image with `file, source_url, page, pages, alt, kind`.
+
+Template stock images (alt "black and white bed linen" and Unsplash photos), the four placeholder product images (one Alpinestars star logo per product; see products.md) and YouTube thumbnails are listed with their `kind` but not downloaded. The Instagram feed is loaded in the browser rather than in the page HTML, so it is not captured; link to those posts unless the team supplies the originals.
+
+A dry run of the same extraction inside the live site on 2026-12-02 found 1 logo, 1 site-wide graphic, 19 team photos (10 home, 5 Go Racing, 4 About, 1 Courses; 27.5 MB, all downloadable), 10 template images, 4 product placeholders and 3 video thumbnails.

@@ -1,7 +1,7 @@
 // node --test scripts/   (check.sh runs this; no network)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { classify, extractImages, largestInSrcset, originalUrl } from './capture-site-images.mjs';
+import { classify, extractImages, largestInSrcset, originalUrl, uniquePath } from './capture-site-images.mjs';
 
 const Z = 'https://assets.zyrosite.com';
 const page = (body) => `<html><body>${body}</body></html>`;
@@ -49,7 +49,7 @@ test('classify merges pages and marks logo, photos and every kind of placeholder
   const footer = { shown_url: `${Z}/x/badge.png`, source_url: `${Z}/badge.png`, alt: '', in_header: false };
 
   const result = classify([
-    { page: '/', images: [logo, photo, template, video, footer] },
+    { page: '/', images: [logo, photo, template, video, footer, product] },
     { page: '/shop', images: [logo, stock, footer] },
     { page: '/sodi-kart-model-x', images: [logo, product, footer] },
   ]);
@@ -64,4 +64,19 @@ test('classify merges pages and marks logo, photos and every kind of placeholder
   assert.equal(kind(product.source_url).kind, 'product-placeholder');
   assert.equal(kind(video.source_url).kind, 'video-thumbnail');
   assert.equal(kind(video.source_url).video_url, 'https://www.youtube.com/watch?v=abc123');
+});
+
+test('a second header image with "logo" in its alt is not taken as the logo', () => {
+  const first = { shown_url: `${Z}/a.png`, source_url: `${Z}/a.png`, alt: 'Sigra Race Development logo', in_header: true };
+  const second = { shown_url: `${Z}/b.png`, source_url: `${Z}/b.png`, alt: 'SODI logo', in_header: true };
+  const result = classify([{ page: '/', images: [first, second] }, { page: '/go-racing', images: [first] }]);
+  assert.deepEqual(result.map((e) => e.kind), ['logo', 'photo']);
+});
+
+test('uniquePath never hands out the same file twice', () => {
+  const used = new Set();
+  assert.equal(uniquePath('images/home/image.jpg', used), 'images/home/image.jpg');
+  assert.equal(uniquePath('images/home/image.jpg', used), 'images/home/image-2.jpg');
+  assert.equal(uniquePath('images/home/image.jpg', used), 'images/home/image-3.jpg');
+  assert.equal(uniquePath('brand/logo.png', used), 'brand/logo.png');
 });

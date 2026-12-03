@@ -8,6 +8,10 @@
       "Read(/**/.env.production)",
       "Read(/**/.env.test)",
       "Read(/**/.env.keys)",
+      "Read(/**/.env.staging)",
+      "Read(/**/.env.ci)",
+      "Read(/**/.envrc)",
+      "Read(/**/signing_keys.json)",
       "Read(/**/secrets/**)",
       "Edit(/**/secrets/**)"
     ]

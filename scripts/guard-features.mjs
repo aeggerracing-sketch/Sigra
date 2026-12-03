@@ -13,15 +13,17 @@
 //   node scripts/guard-features.mjs --open <phase>      print how many entries of that phase are not passing
 //   node scripts/guard-features.mjs --open <phase> --verbose   also list them
 //
-// The baseline ref defaults to origin/main, then main. Set GUARD_BASE to override
-// (CI sets it to the pull request's base branch).
+// The baseline ref defaults to origin/main, then main; if neither exists the guard fails.
+// Set GUARD_BASE to override (CI sets it to the pull request's base branch).
+// `--open` runs the full guard first and exits 1 if it fails.
 
 import { readFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// GUARD_ROOT lets CI run main's copy of this script against the pull request's files.
+const root = process.env.GUARD_ROOT ? path.resolve(process.env.GUARD_ROOT) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FILE = 'features.json';
 const KEYS = ['id', 'phase', 'workstream', 'description', 'steps', 'passes', 'evidence'];
 const FROZEN = ['phase', 'workstream', 'description', 'steps'];
@@ -70,21 +72,34 @@ function validate(entries) {
   return problems;
 }
 
+function refExists(ref) {
+  try {
+    execFileSync('git', ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`], { cwd: root, stdio: 'ignore' });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// The baseline is features.json on main. A missing ref is an error, not a reason to skip
+// the comparison: a shallow or single-branch clone must fetch main first. Only when main
+// exists but does not hold features.json yet (before the phase 0 merge) is the format the
+// only check.
 function baseline() {
   const refs = process.env.GUARD_BASE ? [process.env.GUARD_BASE] : ['origin/main', 'main'];
-  for (const ref of refs) {
-    try {
-      const text = execFileSync('git', ['show', `${ref}:${FILE}`], {
-        cwd: root,
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-      });
-      return { ref, entries: load(text, `${FILE} on ${ref}`) };
-    } catch (e) {
-      if (e.message && e.message.includes('is not valid JSON')) throw e;
-    }
+  const ref = refs.find(refExists);
+  if (!ref) {
+    throw new Error(
+      `baseline ${refs.join(' or ')} not found. Run \`git fetch origin main\` (CI needs fetch-depth: 0) or set GUARD_BASE.`,
+    );
   }
-  return null;
+  let text;
+  try {
+    text = execFileSync('git', ['show', `${ref}:${FILE}`], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  } catch {
+    return { ref, entries: null };
+  }
+  return { ref, entries: load(text, `${FILE} on ${ref}`) };
 }
 
 function compare(base, current) {
@@ -115,6 +130,22 @@ function main() {
   }
   const current = load(readFileSync(file, 'utf8'), FILE);
 
+  const problems = validate(current);
+  const base = baseline();
+  if (base.entries) {
+    problems.push(...compare(base.entries, current));
+  } else {
+    console.error(`guard-features: no ${FILE} on ${base.ref} yet, so only the format was checked`);
+  }
+
+  if (problems.length) {
+    console.error(`guard-features: ${problems.length} problem(s) in ${FILE}${base.entries ? ` compared with ${base.ref}` : ''}`);
+    for (const p of problems) console.error(`  - ${p}`);
+    process.exit(1);
+  }
+
+  // --open counts only after the file passed the guard, so a goal condition cannot be met
+  // by marking entries passing without evidence or by rewriting them.
   const args = process.argv.slice(2);
   const openAt = args.indexOf('--open');
   if (openAt !== -1) {
@@ -129,21 +160,8 @@ function main() {
     return;
   }
 
-  const problems = validate(current);
-  const base = baseline();
-  if (base) {
-    problems.push(...compare(base.entries, current));
-  } else {
-    console.log(`guard-features: no ${FILE} on main yet, so only the format was checked`);
-  }
-
-  if (problems.length) {
-    console.error(`guard-features: ${problems.length} problem(s) in ${FILE}${base ? ` compared with ${base.ref}` : ''}`);
-    for (const p of problems) console.error(`  - ${p}`);
-    process.exit(1);
-  }
   const passing = current.filter((e) => e.passes).length;
-  console.log(`guard-features: ok, ${current.length} entries, ${passing} passing${base ? `, matches ${base.ref}` : ''}`);
+  console.log(`guard-features: ok, ${current.length} entries, ${passing} passing${base.entries ? `, matches ${base.ref}` : ''}`);
 }
 
 try {

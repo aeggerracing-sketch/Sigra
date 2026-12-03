@@ -3,8 +3,10 @@
 # Runs locally, in the Stop hook and in CI. It must pass with no credentials and no
 # network: unit tests stub Stripe, Mux and email.
 #
-# Policy tests need the local Supabase stack. They run when it is up; set
-# CHECK_REQUIRE_DB=1 (CI does) to fail instead of skipping when it is down.
+# Policy tests need the local Supabase stack (./scripts/init.sh starts it; it runs
+# offline once its images are pulled). A stack that is down fails the check, so row level
+# security tests cannot be skipped by accident. CHECK_SKIP_DB=1 skips them on purpose,
+# for a machine without Docker; the output says so.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -37,11 +39,11 @@ if [ -d supabase/tests ]; then
     failed+=("database: CLI")
   elif npx --no-install supabase status >/dev/null 2>&1; then
     run "database: policy tests" npx --no-install supabase test db
-  elif [ "${CHECK_REQUIRE_DB:-0}" = "1" ]; then
-    echo "== database: local stack is not running"
-    failed+=("database: stack down")
+  elif [ "${CHECK_SKIP_DB:-0}" = "1" ]; then
+    echo "-- SKIPPED: policy tests (CHECK_SKIP_DB=1); row level security is unchecked in this run"
   else
-    echo "-- local Supabase stack is not running, skipping policy tests"
+    echo "== database: local stack is not running; start it with ./scripts/init.sh --ci"
+    failed+=("database: stack down")
   fi
 fi
 

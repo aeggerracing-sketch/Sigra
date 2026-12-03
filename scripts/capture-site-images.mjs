@@ -112,6 +112,7 @@ export function classify(pages) {
       e.in_header ||= img.in_header;
     }
   }
+  let logoFound = false;
   for (const e of byUrl.values()) {
     const host = new URL(e.source_url).host;
     if (/(^|\.)ytimg\.com$/.test(host)) {
@@ -120,12 +121,15 @@ export function classify(pages) {
       if (id) e.video_url = `https://www.youtube.com/watch?v=${id}`;
     } else if (/(^|\.)unsplash\.com$/.test(host) || e.alt.toLowerCase() === TEMPLATE_ALT) {
       e.kind = 'template-placeholder';
-    } else if (e.in_header && /logo/i.test(e.alt)) {
-      e.kind = 'logo';
-    } else if (e.pages.every((p) => PRODUCT_PAGES.has(p))) {
-      e.kind = 'product-placeholder';
+    } else if (!logoFound && e.in_header && /logo/i.test(e.alt)) {
+      e.kind = 'logo'; // the first header logo only; any other logo-like image is kept as a graphic
+      logoFound = true;
     } else if (pages.length > 1 && e.pages.length === pages.length) {
       e.kind = 'site-graphic'; // on every page: part of the header or footer
+    } else if (e.pages.some((p) => PRODUCT_PAGES.has(p))) {
+      // A product page's image is the shared placeholder (products.md), even where the
+      // home page or a category grid shows it too. Never carry it forward as a photo.
+      e.kind = 'product-placeholder';
     } else {
       e.kind = 'photo';
     }
@@ -134,7 +138,26 @@ export function classify(pages) {
 }
 
 const pageFolder = (page) => (page === '/' ? 'home' : page.replace(/^\//, '').replace(/[^a-z0-9-]/gi, '-'));
-const fileName = (url) => decodeURIComponent(new URL(url).pathname.split('/').pop() || 'image').replace(/[^\w.-]/g, '_');
+function fileName(url) {
+  const last = new URL(url).pathname.split('/').pop() || 'image';
+  let name;
+  try {
+    name = decodeURIComponent(last);
+  } catch {
+    name = last; // a malformed % escape: keep the raw name
+  }
+  return name.replace(/[^\w.-]/g, '_');
+}
+
+/** A path not used yet in this run: photo.jpg, then photo-2.jpg, photo-3.jpg. */
+export function uniquePath(rel, used) {
+  let candidate = rel;
+  const ext = path.posix.extname(rel);
+  const stem = rel.slice(0, rel.length - ext.length);
+  for (let n = 2; used.has(candidate); n++) candidate = `${stem}-${n}${ext}`;
+  used.add(candidate);
+  return candidate;
+}
 
 async function fetchOk(url) {
   const res = await fetch(url, { redirect: 'follow' });
@@ -151,14 +174,18 @@ async function main() {
   }
   const images = classify(pages);
   const rows = [];
+  const used = new Set();
   let saved = 0;
   for (const e of images) {
     const row = { file: null, source_url: e.source_url, page: e.pages[0], pages: e.pages, alt: e.alt, kind: e.kind };
     if (e.video_url) row.video_url = e.video_url;
     if (e.kind === 'photo' || e.kind === 'logo' || e.kind === 'site-graphic') {
-      const rel = e.kind === 'logo'
-        ? `brand/logo${path.extname(fileName(e.source_url)) || '.png'}`
-        : `images/${e.kind === 'site-graphic' ? 'site' : pageFolder(e.pages[0])}/${fileName(e.source_url)}`;
+      const rel = uniquePath(
+        e.kind === 'logo'
+          ? `brand/logo${path.extname(fileName(e.source_url)) || '.png'}`
+          : `images/${e.kind === 'site-graphic' ? 'site' : pageFolder(e.pages[0])}/${fileName(e.source_url)}`,
+        used,
+      );
       row.file = rel;
       if (!dryRun) {
         let res;

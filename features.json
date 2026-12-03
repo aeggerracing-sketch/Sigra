@@ -62,8 +62,8 @@
       "See exit code 0",
       "Pipe {} into the same hook and see exit code 2 with the check output on stderr"
     ],
-    "passes": false,
-    "evidence": ""
+    "passes": true,
+    "evidence": "2026-12-02, Session 0 part 2, while check.sh was failing (no dependencies installed in that sandbox): `echo '{\"stop_hook_active\": true}' | node .claude/hooks/stop-check.mjs` exited 0 with nothing on stderr; `echo '{}' | node .claude/hooks/stop-check.mjs` exited 2 and printed \"./scripts/check.sh failed (exit 1). Fix it before ending the turn...\" followed by the check output on stderr."
   },
   {
     "id": "A06",
@@ -75,8 +75,8 @@
       "Run ./scripts/check.sh",
       "See it fail and name the removed id; restore the entry"
     ],
-    "passes": false,
-    "evidence": ""
+    "passes": true,
+    "evidence": "2026-12-02: deleted B03 from features.json and ran `GUARD_BASE=HEAD ./scripts/check.sh` (main has no features.json until the phase 0 PR merges, so the committed phase-0 copy stood in as the baseline; same code path). Exit 1 with \"guard-features: 1 problem(s) in features.json compared with HEAD / - B03: removed (it exists on main)\". Restored with git checkout."
   },
   {
     "id": "A07",
@@ -88,8 +88,8 @@
       "Run ./scripts/check.sh",
       "See it fail and name the changed field; restore the entry"
     ],
-    "passes": false,
-    "evidence": ""
+    "passes": true,
+    "evidence": "2026-12-02: changed the first word of C02's first step (\"Edit your name on /account\" to \"Then your name on /account\") and ran `GUARD_BASE=HEAD ./scripts/check.sh` (baseline note as in A06). Exit 1 with \"- C02: steps changed (only passes and evidence may change)\". Restored with git checkout."
   },
   {
     "id": "A08",
@@ -101,8 +101,8 @@
       "Run ./scripts/check.sh",
       "See it fail with 'added outside main'; remove the entry"
     ],
-    "passes": false,
-    "evidence": ""
+    "passes": true,
+    "evidence": "2026-12-02: appended entry Z01 and ran `GUARD_BASE=HEAD ./scripts/check.sh` (baseline note as in A06). Exit 1 with \"- Z01: added outside main (propose new entries in docs/DECISIONS.md)\". Removed with git checkout."
   },
   {
     "id": "A09",
@@ -114,8 +114,8 @@
       "Run ./scripts/check.sh",
       "See it fail with 'marked passing with no evidence'; revert"
     ],
-    "passes": false,
-    "evidence": ""
+    "passes": true,
+    "evidence": "2026-12-02: set A16 passes to true with empty evidence and ran `GUARD_BASE=HEAD ./scripts/check.sh`. Exit 1 with \"- entry 15 (A16): marked passing with no evidence\". Reverted with git checkout."
   },
   {
     "id": "A10",
@@ -140,8 +140,8 @@
       "See GitHub reject the push",
       "Confirm the branch protection settings with gh api"
     ],
-    "passes": false,
-    "evidence": ""
+    "passes": true,
+    "evidence": "2026-12-02: branch protection on main set in GitHub settings. `gh api repos/aeggerracing-sketch/sigra/branches/main/protection` shows checks [\"check\"], pull request required with 0 approvals, enforce_admins true, force pushes and deletions false. An empty commit pushed straight to main (`git push origin HEAD:main`) was refused: \"remote: - Changes must be made through a pull request. - Required status check \\\"check\\\" is expected. ! [remote rejected] HEAD -> main (protected branch hook declined)\"; main stayed at db3a3df."
   },
   {
     "id": "A12",
@@ -153,8 +153,8 @@
       "Run the reviewer on the phase 0 diff saved in .review/phase.diff",
       "See a report and no file changes in git status"
     ],
-    "passes": false,
-    "evidence": ""
+    "passes": true,
+    "evidence": "2026-12-02: .claude/agents/reviewer.md lists `tools: Read, Grep, Glob`. Saved .review/phase.diff (git diff origin/main...HEAD, 4612 lines) and .review/check.txt (CI's check.sh output), then ran the reviewer agent with the section 10 phase review prompt. It returned a report of 12 findings with severity, file and line (the most serious: the features guard skipped its comparison when the baseline ref was missing). It has no tool that writes; the only working-tree changes during its run were docs the main session was editing at the time. Findings and what was done with each: docs/DECISIONS.md, \"Phase 0 review\"."
   },
   {
     "id": "A13",
@@ -166,8 +166,8 @@
       "Run npx supabase status and see the stack running",
       "Run npx supabase db reset and see migrations and seed apply without errors"
     ],
-    "passes": false,
-    "evidence": ""
+    "passes": true,
+    "evidence": "2026-12-02, CI run 47042634254 (commit 17b32b5, ubuntu-latest with Docker): ./scripts/init.sh --ci started the stack (\"Applying migration 20261202000000_baseline.sql... Seeding data from supabase/seed.sql... Started supabase local development setup.\"); check.sh's policy step ran only because `npx supabase status` succeeded, and pg_prove passed rls_enabled.test.sql (4 tests); the step `npx supabase db reset` printed the same migration and seed lines and \"Finished supabase db reset on branch phase-0.\" Seen in CI, not yet on a person's machine."
   },
   {
     "id": "A14",

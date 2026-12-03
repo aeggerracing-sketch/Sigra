@@ -30,8 +30,17 @@ jobs:
       - name: Check
         env:
           GUARD_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'origin/main' }}
-          CHECK_REQUIRE_DB: ${{ (hashFiles('supabase/config.jsonc') != '' || hashFiles('supabase/config.toml') != '') && '1' || '0' }}
         run: ./scripts/check.sh
+
+      # A pull request could weaken scripts/guard-features.mjs itself, so run main's copy too.
+      - name: Features guard as main has it
+        run: |
+          if git cat-file -e origin/main:scripts/guard-features.mjs 2>/dev/null; then
+            git show origin/main:scripts/guard-features.mjs > "$RUNNER_TEMP/guard-main.mjs"
+            GUARD_ROOT="$PWD" GUARD_BASE=origin/main node "$RUNNER_TEMP/guard-main.mjs"
+          else
+            echo "main has no features guard yet (before the phase 0 merge)"
+          fi
 
       - name: Database resets cleanly (migrations and seed)
         if: hashFiles('supabase/migrations/*.sql') != ''

@@ -2,6 +2,62 @@
 
 Newest first. Each entry says what was decided, why, and who decided.
 
+## 2026-12-02 · Session 0, part 2 (GitHub reachable, no package installs)
+
+### Scaffolds written by hand, verified in CI (Claude)
+
+This session could reach GitHub but not the npm registry, PyPI or Docker. So apps/web was written from create-next-app 16.5.0's own template files (read from vercel/next.js at tag v16.5.0), supabase/config.jsonc was copied from the template inside Supabase CLI 3.5.0, and versions were confirmed from release tags. CI installs, builds and tests everything; the first CI run on the scaffold passed every step. No lockfile exists yet (docs/STACK.md, "Open").
+
+### Repository layout for tooling (Claude)
+
+apps/web is a self-contained npm project (its own package.json, later its own lockfile), so the Hostinger web app can build it with Root directory = apps/web and never installs repository tooling. The Supabase CLI is a dev dependency of a small package.json at the repository root, because scripts call `npx supabase` from there. No npm workspaces.
+
+### Skeleton choices (Claude)
+
+- No Google font in the skeleton: phase 1 picks the type, and a font download at build time is one more thing that can break a Hostinger build.
+- `/api/health` reports `database: "not configured"` instead of failing when Supabase variables are absent, because the Hostinger preview has no Supabase project in phase 0.
+- The skeleton page sets `robots: noindex` so the temporary preview address is not indexed.
+- Supabase config is JSONC because that is what CLI 3.5.0's `supabase init` writes. init.sh, check.sh and CI accept config.toml too.
+
+### First migration builds no feature tables (Claude)
+
+Phase 0 has no tables to protect, so the baseline migration adds a `private` schema (for canAccess() and other policy helpers, not exposed by the API) and `private.unprotected_relations()` (named `tables_without_rls()` before the review below). The pgTAP test `supabase/tests/rls_enabled.test.sql` fails if anything in `public` can be read around row level security, so every later migration is held to CLAUDE.md's rule automatically. The seed file is empty until phase 2 adds the two test families and the coach.
+
+### Deny rules rewritten (Claude)
+
+The part 1 rules (`Read(.env)`, `Read(.env.*)`, `Read(!.env.example)`) matched only the repository root, and a deny rule cannot carry a `!` exception, so `.env.*` would also have blocked .env.example. They now name each secret file pattern under `/**/` (`.env`, `.env.local`, `.env.*.local`, `.env.development`, `.env.production`, `.env.test`, `.env.keys`, `secrets/**`) and leave .env.example readable. Entry A10 checks it in a Claude Code session; this chat session does not load the repository's settings, so it could not.
+
+### Branch protection on main (Claude, owner asked for it in the progress list)
+
+Set in GitHub's settings page (the session's API access cannot write protection): pull request required, zero approvals (a solo owner cannot approve their own pull request), status check `check` required, rules apply to administrators, no force pushes or deletions. GitHub Free enforces branch protection only on public repositories; the brief asked for a private repository, and the repository is public today. If it is made private on the Free plan, this protection stops being enforced.
+
+### Site images captured by a script, not by hand (Claude)
+
+The shell cannot reach gainthevictory.com, and the browser tool withholds the image addresses from Claude. scripts/capture-site-images.mjs does the capture in one command wherever the site is reachable. Its extraction was run inside the live site in the browser: 14 pages give 1 logo, 1 site-wide graphic, 19 team photos (all 20 downloadable, 27.5 MB), 10 template stock images, 4 placeholder product images and 3 YouTube thumbnails. Placeholders and thumbnails are listed in images.json but not downloaded.
+
+### Phase 0 review: what was fixed and what was not (Claude)
+
+The read-only reviewer agent reviewed the phase-0 branch. Fixed:
+
+- The features guard skipped the comparison whenever `git show` failed, so a shallow clone or a missing origin/main switched it off. It now fails when the baseline ref does not exist; only a main that exists without features.json (before the first merge) gets the format-only check. CI also runs main's copy of the guard, so a pull request that weakens the guard is still checked by the old one.
+- `--open <phase>` counted entries without validating, so marking entries passing with no evidence could satisfy a `/goal`. It now runs the full guard first and exits 1 on any problem.
+- The row level security check missed views (which run as their owner unless `security_invoker` is set), materialized views and foreign tables. `private.unprotected_relations()` replaces `private.tables_without_rls()` and covers them; the policy test probes a table, a view and a materialized view.
+- check.sh skipped policy tests when the local stack was down. It now fails instead; `CHECK_SKIP_DB=1` skips on purpose and says so in the output.
+- The capture script could save a placeholder product image as a team photo if it also appeared on the home page, could overwrite files with the same name, and treated any header image with "logo" in its alt as the logo. All three fixed and tested.
+- Deny rules and .gitignore now also cover `.env.staging`, `.env.ci`, `.envrc` and supabase/signing_keys.json.
+
+Left for later, with reasons:
+
+- The Stop hook always lets the second stop through. That is the brief's design (section 3), so Opus can stop to ask for things only the owner can give.
+- A pull request can still edit check.yml itself. Closing that needs a GitHub ruleset that requires a workflow from main, which GitHub offers on paid plans; the owner reviews workflow changes in each pull request instead.
+- `/api/health` reports the database as "ok" when Supabase Auth answers, not Postgres itself. Good enough for a smoke test; phase 2 can query a table once one exists.
+- supabase/config.jsonc keeps the CLI defaults (site_url 127.0.0.1:3000, email confirmations off, 6-character passwords). They only affect the local stack; phase 2 sets the auth rules, and the hosted project is configured separately.
+- Build-time packages (TypeScript, Tailwind) are devDependencies, as create-next-app writes them. If Hostinger's build skips devDependencies, move them to dependencies; the first Hostinger build log will show.
+
+### Preview web app tracks phase-0 until the first merge (owner)
+
+The owner chose to create the Hostinger preview now from the phase-0 branch. After the phase 0 pull request is merged, switch the web app's branch to main in hPanel (Deployments → Deployment settings).
+
 ## 2026-12-02 · Session 0, part 1 (no network)
 
 ### Hosting moves to a Hostinger Node.js web app (owner)
