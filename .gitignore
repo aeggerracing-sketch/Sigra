@@ -1,0 +1,29 @@
+# dependencies and builds
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+.venv/
+__pycache__/
+*.pyc
+
+# secrets: live keys never belong in this repository
+.env
+.env.*
+!.env.example
+secrets/
+
+# local tooling
+supabase/.temp/
+supabase/.branches/
+.review/
+.DS_Store
+
+# telemetry tool output and raw footage
+*.mp4
+*.MP4
+*.xrk
+*.xrz
+!tools/overlay/tests/fixtures/**
