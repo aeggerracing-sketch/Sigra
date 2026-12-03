@@ -1,0 +1,30 @@
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      # Confirm the current major version of each action in Session 0 (docs/STACK.md).
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the features guard compares against the base branch
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Install and start the local stack
+        run: ./scripts/init.sh --ci
+
+      - name: Check
+        env:
+          GUARD_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'origin/main' }}
+          CHECK_REQUIRE_DB: ${{ hashFiles('supabase/config.toml') != '' && '1' || '0' }}
+        run: ./scripts/check.sh
