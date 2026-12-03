@@ -35,8 +35,8 @@
       "See the 'check' workflow run ./scripts/init.sh --ci and ./scripts/check.sh",
       "See the workflow finish green"
     ],
-    "passes": false,
-    "evidence": ""
+    "passes": true,
+    "evidence": "2026-12-02, PR #1 (phase-0 into main), workflow `check` run 47044335988 on commit 9e62996: step \"Install and start the local stack\" ran ./scripts/init.sh --ci, step \"Check\" ran ./scripts/check.sh and ended \"check.sh ok\" (guard, script tests, types, lint, 3 unit tests, 7 policy tests, 2 overlay tests), then db reset and the smoke test (2 passed). Conclusion: success. Earlier runs 47041952728 and 47042634254 on this PR were green too."
   },
   {
     "id": "A04",
@@ -206,8 +206,8 @@
       "See STACK.md list the installed version of every dependency and the docs relied on",
       "See PROGRESS.md say what this session did and what is next"
     ],
-    "passes": false,
-    "evidence": ""
+    "passes": true,
+    "evidence": "2026-12-02, commit after 9e62996: docs/PROGRESS.md (part 2: done, still open with reasons, next session, owner actions), DECISIONS.md (part 2 entries and the phase 0 review), STACK.md (every pinned version with how it was confirmed, the docs relied on, and the open lockfile item; @types are ranges as create-next-app writes them), CONTENT_NEEDED.md and BACKLOG.md all present. Versions match apps/web/package.json, package.json, tools/overlay/pyproject.toml and check.yml."
   },
   {
     "id": "B01",
