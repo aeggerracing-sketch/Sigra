@@ -180,8 +180,8 @@
       "See image files and content-migration/images.json with source URL, page and alt text for each",
       "See the logo under content-migration/brand/ and placeholders marked as such"
     ],
-    "passes": false,
-    "evidence": ""
+    "passes": true,
+    "evidence": "2026-12-03: the capture-site-images workflow (run 47210038624, commit e004c5d) ran scripts/capture-site-images.mjs on GitHub's runner and committed content-migration/images/ (19 team photos across home, go-racing, about and courses, plus 1 site graphic), content-migration/brand/logo.png (3240x2160) and content-migration/images.json (38 rows: file, source_url, page, alt, kind; template, product-placeholder and video-thumbnail rows marked by kind and not downloaded). Contact sheet checked by eye: every saved photo is the team's own."
   },
   {
     "id": "A15",
@@ -219,8 +219,8 @@
       "See colours taken from content-migration/brand, the type scale with a condensed display face for numbers, buttons, form fields, cards and the lap-time style",
       "See none of the patterns banned in section 9: cream background, italic accent words, numbered section labels, monospace eyebrows, pill buttons, purple gradients, Inter"
     ],
-    "passes": false,
-    "evidence": ""
+    "passes": true,
+    "evidence": "2026-12-03, commit a3b8762: /styleguide opened in Chromium by the screenshots workflow at 390 px and 1440 px (status 200, no page errors, no sideways scroll; report.json on the screenshots branch) and on the Hostinger PR preview desired-yellowgreen-dove-46.hostingersite.com. It shows the logo, 8 colour tokens from the logo and current site with roles and sources, contrast for 8 text pairings (all AA or better, also unit-tested in lib/tokens.test.ts), Barlow Condensed display sizes and lap-time styles with tabular figures, Montserrat body, buttons, form fields with hint and error, photo tiles, a service card and owner markers. Checked against the banned list: dark asphalt background (no cream), no italic accent words, no numbered section labels, kickers in Barlow Condensed (no monospace), square 2 px corners (no pills), navy is a solid logo colour (no purple gradient), no Inter."
   },
   {
     "id": "B02",
@@ -232,8 +232,8 @@
       "See the copy from content-migration/pages/home.md, without its template text",
       "Scroll the page and see no horizontal scroll at either width"
     ],
-    "passes": false,
-    "evidence": ""
+    "passes": true,
+    "evidence": "2026-12-03, commit a3b8762: / opened in Chromium at 390 px and 1440 px by the screenshots workflow: status 200, sidewaysScrollPx 0 at both widths, no page errors (report.json on the screenshots branch). Copy comes from content-migration/pages/home.md and go-racing.md; none of the template text ('Or someone else will hire you', bed-linen images, $99999 grid, 'Write a short description') appears. Also opened on the Hostinger PR preview desired-yellowgreen-dove-46.hostingersite.com in Chrome: renders with the team's photos and fonts."
   },
   {
     "id": "B03",

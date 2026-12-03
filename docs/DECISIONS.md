@@ -2,6 +2,28 @@
 
 Newest first. Each entry says what was decided, why, and who decided.
 
+## 2026-12-03 · Phase 1, part 1
+
+### Palette from the logo plus the current site (Claude)
+
+Sampled the logo: navy #1a1f5d, orange #ff5e04, black, white. Kept the current site's surfaces (#1d1e20 page, #0d141a panels, #dadce0 light band) and its darker orange #d85e1a for hover. Dropped the current site's blue #176be0: it is the website builder's default link colour, not in the logo. Orange text on dark and dark text on orange both pass AA; white text on orange does not, so primary buttons use dark text.
+
+### Type: Barlow Condensed and Montserrat (Claude)
+
+The brief asks for a condensed display face for numbers and lap times. Barlow Condensed (open licence, Google Fonts via next/font, self-hosted at build) has tabular figures and reads well in caps. Montserrat stays for body text because the current site uses it.
+
+### Previews per pull request (Claude)
+
+Hostinger's web app builds a preview link for each pull request into the branch it tracks. While it tracks `phase-0`, Phase 1 work goes in PR #2 into `phase-0`, which gives the owner a separate preview without changing the web app's settings. Hostinger reacted only once the pull request was opened (it had been retargeted from `main`, then closed and reopened). After PR #1 merges, the web app tracks `main` and phase pull requests target `main`.
+
+### Screenshots and site capture run on GitHub (Claude)
+
+Claude's shell cannot reach gainthevictory.com or hostingersite.com, so two workflows do it: capture-site-images (on demand) and screenshots (on every push to a phase branch, published to the `screenshots` branch, replaced each run).
+
+### Prefetch 404s are not smoke-test failures, for now (Claude)
+
+Next.js prefetches linked routes; until Phase 1 builds them, /go-racing, /shop and the rest 404. The smoke test ignores failed background prefetches (URLs with `_rsc=`) but still fails on any other console error. B11 to B13 check every link once the pages exist.
+
 ## 2026-12-02 · Session 0, part 2 (GitHub reachable, no package installs)
 
 ### Scaffolds written by hand, verified in CI (Claude)
