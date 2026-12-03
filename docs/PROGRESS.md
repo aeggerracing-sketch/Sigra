@@ -32,22 +32,25 @@ PR #1, workflow `check`, every step green on each push of this session (install 
 | A04 Stop hook blocks a broken type | This chat session does not run the repository's hooks | A Claude Code session in the repository |
 | A10 deny rules | This chat session does not load .claude/settings.json (the dummy files were readable) | A Claude Code session in the repository |
 | A14 site images | The shell cannot reach the site and the browser tool withholds image addresses | Anyone with Node 22 and internet: `node scripts/capture-site-images.mjs`, then commit |
-| A15 Hostinger preview | See below | |
+| A15 Hostinger preview | Live from phase-0; the entry needs a rebuild from main | Owner merges PR #1; then switch the web app to main (see below) |
 
 ### Hostinger preview
 
-The owner said yes to creating it from the phase-0 branch. Started in hPanel (Create site → Web App → temporary domain quaint-seashell-elephant-49.hostingersite.com → Import Git repository). Waiting on the owner to approve Hostinger's GitHub connection in the window GitHub opened. Settings to use: framework Next.js, branch phase-0, Node 22, root directory apps/web, build `npm run build`, default start. After PR #1 merges, switch the branch to main in Deployments → Deployment settings.
+**Preview URL: https://quaint-seashell-elephant-49.hostingersite.com** (temporary Hostinger address; the page sets noindex).
+
+Created 2026-12-03 in hPanel with the owner's approval: Web App from GitHub (aeggerracing-sketch/Sigra, branch phase-0, auto-deployment on), framework Next.js, Node 22.x, root directory apps/web, npm, build `npm run build`, output `.next`, no environment variables. The first build failed: Hostinger's build sandbox refuses Turbopack's loopback connections for PostCSS. Commit b408572 switched that work to worker threads; the push redeployed automatically (b408572, completed in 1m 37s). Checked in the browser: the home page returns 200 and shows the skeleton heading, with no console errors; `/api/health` returns `{"status":"ok","database":"not configured"}`.
+
+A15 stays open: its steps ask for a rebuild from main. After PR #1 is merged, switch the web app's branch to main (Deployments, deployment settings), push or redeploy, and check the page again.
 
 ### Next session
 
 1. Run `./scripts/init.sh --ci` and commit package-lock.json, apps/web/package-lock.json and tools/overlay/uv.lock (docs/STACK.md, "Open").
 2. Close A01, A02, A04, A10 and A14 as described above.
-3. Finish the Hostinger preview if it is not live, run the smoke test against it with `BASE_URL=https://<preview> npm run smoke`, and record the URL here.
+3. Run the smoke test against the preview: `cd apps/web && BASE_URL=https://quaint-seashell-elephant-49.hostingersite.com npm run smoke`.
 
 ### Owner actions waiting
 
-- Approve the Hostinger GitHub connection (then the preview can be finished).
-- Review and merge PR #1. Merging makes features.json on main the baseline the guard compares against; that is the phase 0 gate.
+- Review and merge PR #1. Merging makes features.json on main the baseline the guard compares against; that is the phase 0 gate. Then switch the Hostinger web app's branch from phase-0 to main.
 - Decide whether the repository stays public. The brief says private, but on GitHub Free branch protection is only enforced on public repositories.
 - Confirm the brief revision listed in DECISIONS.md.
 - Start gathering docs/CONTENT_NEEDED.md, the product sheet first.

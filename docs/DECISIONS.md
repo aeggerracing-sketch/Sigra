@@ -52,7 +52,11 @@ Left for later, with reasons:
 - A pull request can still edit check.yml itself. Closing that needs a GitHub ruleset that requires a workflow from main, which GitHub offers on paid plans; the owner reviews workflow changes in each pull request instead.
 - `/api/health` reports the database as "ok" when Supabase Auth answers, not Postgres itself. Good enough for a smoke test; phase 2 can query a table once one exists.
 - supabase/config.jsonc keeps the CLI defaults (site_url 127.0.0.1:3000, email confirmations off, 6-character passwords). They only affect the local stack; phase 2 sets the auth rules, and the hosted project is configured separately.
-- Build-time packages (TypeScript, Tailwind) are devDependencies, as create-next-app writes them. If Hostinger's build skips devDependencies, move them to dependencies; the first Hostinger build log will show.
+- Build-time packages (TypeScript, Tailwind) stay devDependencies, as create-next-app writes them: Hostinger's build runs a plain `npm install`, which installs them (384 packages in the first build).
+
+### Turbopack runs PostCSS in worker threads (Claude)
+
+Hostinger's build sandbox refuses loopback TCP connections, and Turbopack's default is to run PostCSS in child processes that talk to it over one. The first Hostinger build failed with "Node.js worker processes could not connect to Turbopack". next.config.ts sets `experimental.turbopackPluginRuntimeStrategy: "workerThreads"` (Next.js 16.5.0), which needs no socket, so `next build` stays plain and dev and build both use Turbopack. On Node 24.13.1 and newer, Next.js falls back to child processes because of a Node bug; if the web app is moved to such a version, change the build script to `next build --webpack`.
 
 ### Preview web app tracks phase-0 until the first merge (owner)
 
