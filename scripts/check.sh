@@ -16,6 +16,7 @@ run() {
 }
 
 run "features guard" node scripts/guard-features.mjs
+run "scripts: unit tests" node --test 'scripts/*.test.mjs'
 
 if [ -f apps/web/package.json ]; then
   if [ -d apps/web/node_modules ]; then
